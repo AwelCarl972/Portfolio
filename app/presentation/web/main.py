@@ -9,7 +9,7 @@ from typing import Annotated
 import duckdb
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import HTMLResponse, PlainTextResponse, Response
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 from markupsafe import Markup, escape
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -66,7 +66,7 @@ def cv(request: Request):
 # --- Robots : ce que les moteurs voient --------------------------------------------------------------------------
 SITE = os.environ.get("SITE_URL", "https://axelclaude.fr").rstrip("/")
 # Pages présentées aux recruteurs de La Réunion, dans l'ordre du menu
-PAGES_PUBLIQUES = ["/", "/observatoire", "/energie", "/btp", "/parc", "/projets", "/cv"]
+PAGES_PUBLIQUES = ["/", "/portfolio", "/observatoire", "/energie", "/btp", "/parc", "/projets", "/cv"]
 # Accessibles par lien direct, mais hors des moteurs : la version « Canada » du portfolio
 HORS_MOTEURS = {"/francophonie", "/static/cv/CV-Axel-Claude-Data-Analyst-EN.pdf"}
 
@@ -113,8 +113,20 @@ def sante():
 
 @app.get("/", response_class=HTMLResponse)
 def accueil(request: Request):
-    """Page recruteur : qui, où, quoi, en 30 secondes, et un chiffre par analyse."""
+    """Page client : les services en mission, chacun relié à la page du portfolio qui le prouve."""
     return templates.TemplateResponse(request, "accueil.html", {})
+
+
+@app.get("/portfolio", response_class=HTMLResponse)
+def portfolio(request: Request):
+    """Page recruteur : qui, où, quoi, en 30 secondes, et un chiffre par analyse."""
+    return templates.TemplateResponse(request, "portfolio.html", {})
+
+
+@app.get("/services", include_in_schema=False)
+def services():
+    """Ancienne adresse de la page client, devenue l'accueil."""
+    return RedirectResponse("/", status_code=301)
 
 
 _ALIAS = re.compile(r"\b(?:ACTIF|LIEU|CLIENT|TEL|MAIL|REF)_[0-9A-Za-z]{2,16}\b")

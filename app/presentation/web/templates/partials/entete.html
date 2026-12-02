@@ -1,0 +1,45 @@
+{#- En-tête commun à toutes les pages.
+    Variables posées par la page avant l'include :
+      rubrique  : "services" | "realisations" | "parcours"
+      projet    : identifiant de la réalisation affichée (pages d'analyse), sinon absent
+      titre, accroche, sources : le bandeau de titre (absent sur l'accueil et le portfolio, qui ont leur propre ouverture) -#}
+{%- set realisations = [
+  ("observatoire", "Observatoire", "/observatoire"),
+  ("energie", "Électricité", "/energie"),
+  ("btp", "BTP", "/btp"),
+  ("parc", "Parc & IA", "/parc"),
+  ("projets", "Applications", "/projets"),
+] -%}
+<a class="saut" href="#contenu">Aller au contenu</a>
+<header class="site">
+  <div class="site-barre">
+    <a class="marque" href="/" aria-label="Axel Claude, accueil"><span class="marque-prompt" aria-hidden="true">❯</span>axel<b>claude</b><span class="marque-curseur" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Menu principal">
+      <a href="/" {% if rubrique == "services" %}aria-current="page"{% endif %}>Services</a>
+      <a href="/portfolio" {% if rubrique == "realisations" %}aria-current="{{ 'true' if projet else 'page' }}"{% endif %}>Réalisations</a>
+      <a href="/cv" {% if rubrique == "parcours" %}aria-current="page"{% endif %}>Parcours</a>
+    </nav>
+    <a class="site-contact" href="mailto:contact@axelclaude.fr?subject=Prise%20de%20contact">Me contacter</a>
+  </div>
+</header>
+{% if titre %}
+<div class="bandeau">
+  <div class="bandeau-in">
+    {% if projet %}
+    <p class="fil"><a href="/portfolio">← Toutes les réalisations</a></p>
+    {% endif %}
+    <h1>{{ titre }}</h1>
+    {% if accroche %}<p class="bandeau-accroche">{{ accroche }}</p>{% endif %}
+    {% if sources %}<p class="bandeau-sources">{{ sources }}</p>{% endif %}
+    {% if projet %}
+    <nav class="sous-nav" aria-label="Les réalisations">
+      {% for cle, nom, url in realisations %}
+      <a href="{{ url }}" {% if cle == projet %}aria-current="page"{% endif %}><span class="sous-num">{{ "%02d"|format(loop.index) }}</span>{{ nom }}</a>
+      {% endfor %}
+      {% if projet not in realisations|map(attribute=0) %}<a href="#" aria-current="page"><span class="sous-num">+</span>{{ titre }}</a>{% endif %}
+    </nav>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+<a class="contact-flottant" href="mailto:contact@axelclaude.fr?subject=Prise%20de%20contact" aria-label="Me contacter par e-mail" title="contact@axelclaude.fr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Me contacter</span></a>

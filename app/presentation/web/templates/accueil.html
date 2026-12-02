@@ -2,122 +2,412 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/static/favicon.svg"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Axel Claude — data analyst à La Réunion</title>
-  <meta name="description" content="Portfolio d'Axel Claude, data analyst certifié Le Wagon : SQL, Python, Rust, tableaux de bord et IA, sur des données publiques de La Réunion. Installation sur l'île dans les 30 jours suivant l'embauche.">
+  <title>Axel Claude — data, IA et outils web à La Réunion</title>
+  <meta name="description" content="Tableaux de bord sur vos propres données, automatisation avec l'IA sans fuite de données personnelles, sites et outils métier. Missions pour les TPE, PME et collectivités de La Réunion.">
+  <link rel="preload" href="/static/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/theme.css?v={{ v }}">
   <style>
-    .hero h2 { font-size: 28px; font-weight: 700; line-height: 1.2; }
-    .projet { display: flex; flex-direction: column; gap: 6px; transition: border-color .15s; }
-    .projet:hover { border-color: var(--accent); }
-    .projet .chiffre { font-size: 24px; font-weight: 700; color: var(--accent); line-height: 1.1;
-                      background: linear-gradient(90deg, var(--s1), var(--accent)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; width: fit-content; }
-    .projet .lien { margin-top: auto; font-size: 13px; color: var(--accent); }
-    /* Deux vrais boutons (les CV), puis de simples liens : un rang de boutons identiques se lit comme un sélecteur */
-    .btn, .btn-ghost { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding: 7px 16px; font-size: 14px; font-weight: 500;
-                       border: 1px solid var(--accent-fill); transition: background .15s; }
-    .btn { background: var(--accent-fill); color: #fff; } .btn:hover { filter: brightness(1.1); }
-    .btn-ghost { color: var(--accent); } .btn-ghost:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
-    .btn:focus, .btn-ghost:focus, .lien-contact:focus { outline: none; }
-    .btn:focus-visible, .btn-ghost:focus-visible, .lien-contact:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .lien-contact { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text-secondary); }
-    .lien-contact:hover { color: var(--text-primary); text-decoration: underline; }
-    .lien-contact svg { width: 16px; height: 16px; }
-    .dispo { font-size: 15px; max-width: 60em; border-left: 3px solid var(--s3); padding: 2px 0 2px 12px; }
-    .tag { display: inline-block; font-size: 12px; border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; margin: 0 4px 6px 0; }
+    .conteneur { max-width: 76rem; margin: 0 auto; padding: 0 24px; }
+    @media (max-width: 720px) { .conteneur { padding: 0 16px; } }
+    .surtitre { font: 500 12.5px var(--mono); letter-spacing: .04em; color: var(--accent); text-transform: uppercase; }
+    .relief .surtitre { color: #c8f03c; }
+
+    /* Ouverture */
+    .ouverture { padding: 64px 0 72px; }
+    .ouverture-grille { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 48px; align-items: center; }
+    .ouverture h1 { font-size: clamp(38px, 6vw, 72px); line-height: .98; font-weight: 700; color: #fff; margin-top: 14px; letter-spacing: -.035em; }
+    .ouverture h1 .citron { color: #c8f03c; }
+    .ouverture .chapo { margin-top: 22px; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.55; color: var(--encre-texte); max-width: 34em; }
+    .ouverture .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .ouverture .btn-ghost { color: #fff; }
+    .recruteur { margin-top: 26px; font-size: 14px; color: var(--encre-doux); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+    .recruteur a { color: #fff; text-decoration: underline; text-decoration-color: #c8f03c; text-decoration-thickness: 2px; }
+    .recruteur a:hover { color: #c8f03c; }
+    .pastille { display: inline-flex; align-items: center; gap: 7px; font: 500 12px var(--mono); color: #c8f03c; border: 1px solid rgba(200,240,60,.35);
+                border-radius: 999px; padding: 3px 10px; }
+    .pastille::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #c8f03c; box-shadow: 0 0 8px #c8f03c; }
+    @media (max-width: 900px) { .ouverture-grille { grid-template-columns: 1fr; gap: 36px; } .ouverture { padding: 40px 0 48px; } }
+
+    /* Terminal : une requête, un vrai chiffre du portfolio */
+    .terminal { background: #0a0b0d; border: 1px solid rgba(255,255,255,.1); border-radius: 16px; box-shadow: 0 30px 80px rgba(0,0,0,.45), 0 0 0 1px rgba(200,240,60,.06);
+                overflow: hidden; font-family: var(--mono); transform: rotate(.6deg); }
+    .terminal-barre { display: flex; align-items: center; gap: 7px; padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,.07); }
+    .terminal-barre i { width: 11px; height: 11px; border-radius: 50%; background: #2a2e35; }
+    .terminal-barre span { margin-left: 8px; font-size: 12px; color: #6f7680; }
+    .terminal-corps { padding: 20px 20px 22px; min-height: 236px; display: flex; flex-direction: column; }
+    .terminal-req { font-size: 14px; line-height: 1.6; color: #c9ced6; min-height: 4.8em; white-space: pre-wrap; word-break: break-word; }
+    .terminal-req .mc { color: #c8f03c; } .terminal-req .tb { color: #5fd4c9; }
+    .terminal-req .car { display: inline-block; width: 8px; height: 17px; vertical-align: -3px; background: #c8f03c; animation: curseur 1.1s steps(1) infinite; }
+    .terminal-res { margin-top: auto; padding-top: 16px; border-top: 1px dashed rgba(255,255,255,.1); transition: opacity .3s; }
+    .terminal-res b { display: block; font-family: var(--titre); font-size: clamp(44px, 5vw, 60px); line-height: 1; color: #fff; letter-spacing: -.03em; }
+    .terminal-res small { display: block; margin-top: 8px; font-size: 13px; color: #9aa0a8; }
+    .terminal-res a { color: #c8f03c; font-size: 12.5px; display: inline-block; margin-top: 10px; }
+    .terminal-points { display: flex; gap: 6px; margin-top: 14px; }
+    .terminal-points button { width: 22px; height: 4px; border-radius: 4px; background: #2a2e35; transition: background .2s; }
+    .terminal-points button[aria-pressed="true"] { background: #c8f03c; }
+    .terminal-points button:focus-visible { outline: 2px solid #c8f03c; outline-offset: 3px; }
+    .terminal-legende { font-size: 11.5px; color: #6f7680; margin-top: 10px; font-family: var(--mono); }
+
+    /* Bande d'outils */
+    .outils { border-bottom: 1px solid var(--border); background: var(--surface-2); }
+    .outils .conteneur { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; padding-top: 16px; padding-bottom: 16px; font: 500 13px var(--mono); color: var(--text-secondary); }
+    .outils b { color: var(--text-primary); font-weight: 600; }
+
+    section.bloc { padding: 72px 0 0; }
+    .bloc-tete { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 40px; margin-bottom: 28px; }
+    .bloc-tete h2 { font-size: clamp(28px, 3.6vw, 44px); line-height: 1.05; font-weight: 700; letter-spacing: -.03em; max-width: 16em; margin-top: 8px; }
+    .bloc-tete p { max-width: 28em; color: var(--text-secondary); font-size: 15.5px; }
+    @media (max-width: 720px) { section.bloc { padding-top: 52px; } }
+
+    /* Offres */
+    .offres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .offre { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 26px 24px 22px; background: var(--surface-1); border: 1px solid var(--border);
+             border-radius: 20px; box-shadow: var(--ombre); transition: transform .2s, border-color .2s; overflow: hidden; }
+    .offre:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+    .offre-num { font: 700 64px/0.8 var(--titre); letter-spacing: -.05em; color: transparent; -webkit-text-stroke: 1.5px var(--axis); }
+    .offre:hover .offre-num { -webkit-text-stroke-color: var(--accent); }
+    .offre h3 { font-size: 22px; line-height: 1.15; font-weight: 700; }
+    .offre .pour { color: var(--text-secondary); font-size: 15px; }
+    .offre ul { margin: 2px 0 0; padding: 0; list-style: none; font-size: 14.5px; display: grid; gap: 7px; }
+    .offre li { display: flex; gap: 10px; } .offre li::before { content: "→"; color: var(--accent); font-family: var(--mono); flex: none; }
+    .preuve { margin-top: auto; padding-top: 14px; border-top: 1px dashed var(--border); font-size: 13.5px; color: var(--text-secondary); }
+    .preuve a { color: var(--text-primary); font-weight: 600; background: linear-gradient(transparent 62%, var(--surligneur) 62%); }
+    .preuve a:hover { background: var(--surligneur); }
+    @media (max-width: 980px) { .offres { grid-template-columns: 1fr; } }
+
+    /* Réalisations en mosaïque */
+    .mosaique { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+    .tuile { grid-column: span 2; position: relative; display: flex; flex-direction: column; gap: 8px; min-height: 230px; padding: 22px; border-radius: 20px;
+             background: var(--surface-1); border: 1px solid var(--border); box-shadow: var(--ombre); transition: transform .2s, border-color .2s; overflow: hidden; }
+    .tuile:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+    .tuile:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .tuile.large { grid-column: span 4; }
+    .tuile.sombre { background: var(--encre); color: var(--encre-texte); border-color: transparent; }
+    .tuile .etiquette { font: 500 12px var(--mono); color: var(--text-secondary); }
+    .tuile.sombre .etiquette { color: var(--encre-doux); }
+    .tuile .grand { font: 700 clamp(40px, 4.6vw, 64px)/1 var(--titre); letter-spacing: -.04em; margin-top: 4px; }
+    .tuile.sombre .grand { color: #c8f03c; }
+    .tuile p { font-size: 14.5px; color: var(--text-secondary); max-width: 34em; }
+    .tuile.sombre p { color: var(--encre-texte); }
+    .tuile .ouvrir { margin-top: auto; font-weight: 600; font-size: 14px; display: inline-flex; gap: 8px; align-items: center; }
+    .tuile.citron { background: var(--accent-fill); color: var(--on-accent); border-color: transparent; }
+    .tuile.citron .etiquette, .tuile.citron p { color: var(--on-accent); opacity: .8; }
+    .tuile.bande { grid-column: 1 / -1; min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 22px; padding: 20px 24px; }
+    .tuile.bande .grand { font-size: 28px; margin: 0; order: 3; margin-left: auto; transition: transform .2s; }
+    .tuile.bande:hover .grand { transform: translateX(6px); }
+    .tuile.bande b { font: 700 22px var(--titre); letter-spacing: -.02em; }
+    .barre-enr { display: flex; height: 10px; border-radius: 10px; overflow: hidden; margin-top: 10px; background: rgba(255,255,255,.1); max-width: 420px; }
+    .barre-enr span { background: #c8f03c; }
+    .barre-legende { display: flex; justify-content: space-between; max-width: 420px; font: 500 11.5px var(--mono); color: var(--encre-doux); margin-top: 6px; }
+    @media (max-width: 980px) { .mosaique { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tuile, .tuile.large { grid-column: span 1; } .tuile.large, .tuile.bande { grid-column: 1 / -1; } }
+    @media (max-width: 620px) { .mosaique { grid-template-columns: 1fr; } .tuile, .tuile.large { grid-column: span 1; min-height: 0; } }
+
+    /* Terrain */
+    .terrain { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 40px; align-items: center; padding: 44px; border-radius: 24px; }
+    .terrain blockquote { font: 600 clamp(24px, 2.8vw, 34px)/1.15 var(--titre); letter-spacing: -.02em; color: #fff; }
+    .terrain blockquote em { font-style: normal; color: #c8f03c; }
+    .terrain p { color: var(--encre-texte); font-size: 15.5px; line-height: 1.6; }
+    .terrain p a { color: #c8f03c; text-decoration: underline; }
+    @media (max-width: 860px) { .terrain { grid-template-columns: 1fr; padding: 28px 22px; gap: 18px; } }
+
+    /* Méthode : une ligne de temps */
+    .etapes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; counter-reset: etape; position: relative; }
+    .etapes::before { content: ""; position: absolute; left: 22px; right: 22px; top: 22px; height: 2px; background: linear-gradient(90deg, var(--c1), var(--c2)); opacity: .5; }
+    .etape { position: relative; padding-right: 22px; }
+    .etape .rond { position: relative; z-index: 1; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
+                   font: 700 17px var(--titre); background: var(--page); border: 2px solid var(--accent); color: var(--text-primary); }
+    .etape:first-child .rond { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
+    .etape h3 { font-size: 18px; font-weight: 700; margin-top: 16px; }
+    .etape p { font-size: 14.5px; color: var(--text-secondary); margin-top: 6px; }
+    @media (max-width: 860px) {
+      .etapes { grid-template-columns: 1fr; gap: 22px; }
+      .etapes::before { left: 22px; right: auto; top: 22px; bottom: 22px; width: 2px; height: auto; background: linear-gradient(var(--c1), var(--c2)); }
+      .etape { display: grid; grid-template-columns: 46px 1fr; column-gap: 16px; padding-right: 0; }
+      .etape h3 { margin-top: 10px; } .etape p { grid-column: 2; }
+    }
+
+    /* Questions */
+    .faq-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
+    details.faq { border-top: 1px solid var(--border); padding: 16px 0; }
+    details.faq summary { cursor: pointer; font: 600 17px var(--titre); list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+    details.faq summary::-webkit-details-marker { display: none; }
+    details.faq summary::after { content: "+"; font-family: var(--mono); color: var(--accent); font-size: 20px; line-height: 1; transition: transform .2s; }
+    details.faq[open] summary::after { transform: rotate(45deg); }
+    details.faq p { margin-top: 10px; font-size: 15px; color: var(--text-secondary); }
+    @media (max-width: 760px) { .faq-grille { grid-template-columns: 1fr; } }
+
+    /* Appel final */
+    .appel { margin-top: 80px; padding: 72px 0; text-align: center; }
+    .appel h2 { font-size: clamp(32px, 5vw, 60px); line-height: 1; font-weight: 700; color: #fff; letter-spacing: -.035em; }
+    .appel h2 span { color: #c8f03c; }
+    .appel p { margin: 18px auto 0; max-width: 34em; color: var(--encre-texte); font-size: 16.5px; }
+    .appel .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+    .appel .btn-ghost { color: #fff; }
+
+    @media (prefers-reduced-motion: reduce) { .offre:hover, .tuile:hover { transform: none; } .terminal { transform: none; } }
   </style>
-  <link rel="stylesheet" href="/static/tailwind.css?v={{ v }}"><!-- après les styles de la page, comme le faisait le script Tailwind -->
+  <link rel="stylesheet" href="/static/tailwind.css?v={{ v }}">
 </head>
 <body class="viz-root">
-<header class="bg-slate-900 text-white px-4 sm:px-6 py-4">
-  <h1 class="text-xl font-bold">Axel Claude <span class="text-sky-300 font-normal">· data analyst</span><span class="dispo-point">disponible</span></h1>
-  <p class="text-sm text-slate-300">Certifié Le Wagon (RNCP niveau 6) · SQL, Python, Rust, IA</p>
-  <nav class="mt-2 text-sm"><span class="font-semibold" aria-current="page">Accueil</span> · <a class="underline text-sky-300" href="/observatoire">Observatoire Réunion</a> · <a class="underline text-sky-300" href="/energie">Électricité Réunion</a> · <a class="underline text-sky-300" href="/btp">BTP Réunion</a> · <a class="underline text-sky-300" href="/parc">Parc & IA</a> · <a class="underline text-sky-300" href="/projets">Projets</a> · <a class="underline text-sky-300" href="/cv">CV</a></nav>
-  <a class="contact-entete" href="mailto:contact@axelclaude.fr" aria-label="Me contacter par e-mail" title="contact@axelclaude.fr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Me contacter</a>
-</header>
+{% set rubrique = "services" %}
+{% include "partials/entete.html" %}
 
-<main class="max-w-6xl mx-auto px-3 py-5 sm:p-6 space-y-6">
-  <section class="hero card space-y-3" style="padding: 20px 22px">
-    <h2>Je transforme des données publiques en décisions lisibles.</h2>
-    <p class="muted" style="font-size: 15px; max-width: 60em">Chaque page de ce site part de vraies données ouvertes (EDF, Insee, Météo-France, commande publique…) :
-      je les nettoie en SQL, je contrôle les chiffres, puis je les explique en clair, <b>avec le code visible sous chaque graphique</b>. Je cherche un poste de
-      data analyst <b>à La Réunion</b>, en CDI ou CDD.</p>
-    <p class="dispo">Disponible : installation sur l'île <b>dans les 30 jours qui suivent l'embauche</b>, le temps de réserver les billets et de déménager.
-      J'ai vécu sept ans en Martinique : la vie dans un département d'outre-mer, je la connais déjà.</p>
-    <div class="flex flex-wrap items-center gap-x-6 gap-y-3 pt-1">
-      <div class="flex flex-wrap gap-2">
-        <a class="btn" href="/cv">Voir mon CV</a>
-      </div>
-      <div class="flex flex-wrap gap-x-5 gap-y-2">
-        <a class="lien-contact" href="mailto:contact@axelclaude.fr">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-          contact@axelclaude.fr</a>
-        <a class="lien-contact" href="https://github.com/AwelCarl972/Portfolio">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>
-          Code sur GitHub</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="space-y-3">
-    <h2 class="text-lg font-semibold">Cinq analyses, un chiffre chacune</h2>
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      <a class="card projet" href="/energie">
-        <div class="tile-label">Électricité de La Réunion · open data EDF</div>
-        <div class="chiffre">28 % → 92 %</div>
-        <p class="text-sm">d'électricité renouvelable entre 2021 et 2024, et un CO₂ divisé par près de 10. 52 608 heures de production analysées,
-          dont un piège de fuseau horaire corrigé. Existe aussi en version Power BI.</p>
-        <span class="lien">Voir l'analyse →</span>
-      </a>
-      <a class="card projet" href="/btp">
-        <div class="tile-label">BTP à La Réunion · marchés publics, SIRENE, permis</div>
-        <div class="chiffre">93 %</div>
-        <p class="text-sm">du montant des 6 022 marchés publics de travaux sur l'île va à des entreprises établies à La Réunion. Qui commande,
-          qui gagne, avec combien de concurrents : chaque acheteur et chaque entreprise nommés par le répertoire SIRENE.</p>
-        <span class="lien">Voir l'analyse →</span>
-      </a>
-      <a class="card projet" href="/observatoire">
-        <div class="tile-label">Observatoire Réunion · 8 sources publiques</div>
-        <div class="chiffre">22 fois plus</div>
-        <p class="text-sm">de pluie sur les hauts de Sainte-Rose que sur la côte Ouest ; prix de l'immobilier, emploi et accidents comparés
-          commune par commune, sur 24 communes.</p>
-        <span class="lien">Voir le tableau de bord →</span>
-      </a>
-      <a class="card projet" href="/parc">
-        <div class="tile-label">Parc & IA · démo sur données simulées</div>
-        <div class="chiffre">0 donnée personnelle</div>
-        <p class="text-sm">envoyée à l'IA : les comptes rendus sont anonymisés sur le serveur, par un programme en Rust, avant d'être résumés par Claude.</p>
-        <span class="lien">Essayer la démo →</span>
-      </a>
-      <a class="card projet" href="/projets">
-        <div class="tile-label">Projets · LoueTonEngin, Le Wagon, trading</div>
-        <div class="chiffre">918 tests</div>
-        <p class="text-sm">sur LoueTonEngin, ma plateforme de location de matériel BTP en ligne (Rust, PostgreSQL). Et mon projet Le Wagon
-          sur les bornes de recharge, et des stratégies de trading relues sans se fier au meilleur résultat.</p>
-        <span class="lien">Voir les projets →</span>
-      </a>
-      <div class="card projet">
-        <div class="tile-label">Outils</div>
-        <div class="pt-1">
-          <span class="tag">SQL avancé (DuckDB)</span><span class="tag">Power BI · DAX · Power Query</span><span class="tag">Python · pandas</span><span class="tag">FastAPI · HTMX</span>
-          <span class="tag">ECharts · Looker Studio</span><span class="tag">Rust</span><span class="tag">API Claude</span>
-          <span class="tag">Git · Docker</span>
+<main id="contenu">
+  <!-- ============ Ouverture ============ -->
+  <section class="relief ouverture">
+    <div class="conteneur ouverture-grille">
+      <div>
+        <span class="pastille">Data · IA · web — La Réunion</span>
+        <h1>Vos chiffres existent déjà. Je les rends <span class="citron">lisibles.</span></h1>
+        <p class="chapo">Devis, ventes, stocks, planning : vos données dorment dans des tableurs et des logiciels qui ne se parlent pas.
+          Je les rassemble, je les vérifie et j'en fais un tableau de bord que vous lisez en deux minutes. Ce qui revient chaque semaine,
+          je l'automatise, avec l'IA quand elle sert vraiment.</p>
+        <div class="actions">
+          <a class="btn" href="mailto:contact@axelclaude.fr?subject=Demande%20de%20rendez-vous">Réserver un échange de 20 min <span class="fleche">→</span></a>
+          <a class="btn-ghost" href="#realisations">Voir ce que j'ai construit</a>
         </div>
-        <p class="text-sm muted">Français langue maternelle, anglais B1 (en progression).</p>
+        <p class="recruteur"><span>Vous recrutez ?</span> Je cherche aussi un poste de data analyst sur l'île :
+          <a href="/portfolio">réalisations</a> et <a href="/cv">parcours</a>.</p>
+      </div>
+
+      <figure class="terminal" aria-label="Exemples de requêtes et de résultats tirés de mes analyses">
+        <div class="terminal-barre"><i></i><i></i><i></i><span>analyse.sql — DuckDB</span></div>
+        <div class="terminal-corps">
+          <div class="terminal-req" id="t-req"><span class="mc">SELECT</span> part_renouvelable
+<span class="mc">FROM</span> <span class="tb">edf_production</span>
+<span class="mc">WHERE</span> annee = 2024;</div>
+          <div class="terminal-res" id="t-res" aria-live="polite">
+            <b>92 %</b>
+            <small>de l'électricité de La Réunion est renouvelable, contre 28 % en 2021.</small>
+            <a href="/energie">Voir l'analyse →</a>
+          </div>
+          <div class="terminal-points" role="group" aria-label="Choisir un exemple">
+            <button type="button" aria-pressed="true" aria-label="Électricité"></button>
+            <button type="button" aria-pressed="false" aria-label="BTP"></button>
+            <button type="button" aria-pressed="false" aria-label="Immobilier"></button>
+            <button type="button" aria-pressed="false" aria-label="IA"></button>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <div class="outils"><div class="conteneur">
+    <b>Outils</b><span>SQL · DuckDB</span><span>Power BI · DAX</span><span>Python · pandas</span><span>Looker Studio</span><span>Rust</span><span>API Claude</span><span>FastAPI</span><span>Docker</span>
+  </div></div>
+
+  <!-- ============ Offres ============ -->
+  <section class="bloc conteneur" id="services">
+    <div class="bloc-tete">
+      <div><span class="surtitre">Ce que je fais pour vous</span>
+        <h2>Trois métiers, un seul but : vous faire gagner du temps.</h2></div>
+      <p>Chaque offre renvoie à une réalisation en ligne sur ce site. Vous jugez sur pièce, pas sur promesse.</p>
+    </div>
+    <div class="offres">
+      <article class="offre">
+        <span class="offre-num" aria-hidden="true">01</span>
+        <h3>Un tableau de bord sur vos propres chiffres</h3>
+        <p class="pour">Pour savoir où vous en êtes sans passer le lundi matin sur Excel.</p>
+        <ul>
+          <li>collecte et nettoyage de vos fichiers et exports</li>
+          <li>indicateurs choisis avec vous, pas imposés par l'outil</li>
+          <li>Power BI, Looker Studio, ou une page web sans licence</li>
+          <li>chaque calcul vérifiable, chaque écart expliqué</li>
+        </ul>
+        <p class="preuve">La preuve : <a href="/energie">l'électricité réunionnaise</a> (aussi en Power BI) et <a href="/observatoire">l'observatoire des 24 communes</a>.</p>
+      </article>
+      <article class="offre">
+        <span class="offre-num" aria-hidden="true">02</span>
+        <h3>L'IA au quotidien, sans risque pour vos données</h3>
+        <p class="pour">Pour les tâches répétitives : résumer, classer, rédiger un premier jet, relancer.</p>
+        <ul>
+          <li>repérer où l'IA fait vraiment gagner du temps</li>
+          <li>comptes rendus, devis, courriers préparés automatiquement</li>
+          <li>données personnelles anonymisées avant tout envoi</li>
+          <li>prise en main par votre équipe, sans jargon</li>
+        </ul>
+        <p class="preuve">La preuve : <a href="/parc">la démo Parc & IA</a>, qui anonymise les comptes rendus avant de les résumer.</p>
+      </article>
+      <article class="offre">
+        <span class="offre-num" aria-hidden="true">03</span>
+        <h3>Un site ou un outil métier qui sert à quelque chose</h3>
+        <p class="pour">Un site vitrine clair, ou un outil interne : réservation, suivi, catalogue.</p>
+        <ul>
+          <li>rapide, lisible sur téléphone, bien référencé</li>
+          <li>formulaires et réservations reliés à vos données</li>
+          <li>hébergement et mise en ligne pris en charge</li>
+          <li>code livré : vous n'êtes jamais prisonnier</li>
+        </ul>
+        <p class="preuve">La preuve : <a href="/projets">LoueTonEngin</a>, ma plateforme de location de matériel BTP, et ce site.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ Réalisations ============ -->
+  <section class="bloc conteneur" id="realisations">
+    <div class="bloc-tete">
+      <div><span class="surtitre">Réalisations</span>
+        <h2>Construit seul, de la donnée brute à la mise en ligne.</h2></div>
+      <p>Cinq analyses sur de vraies données publiques de l'île, et une application en production. Sous chaque graphique, la requête qui l'a produit.</p>
+    </div>
+    <div class="mosaique">
+      <a class="tuile large sombre" href="/energie">
+        <span class="etiquette">01 · Électricité · open data EDF</span>
+        <span class="grand">28 % → 92 %</span>
+        <p>d'électricité renouvelable entre 2021 et 2024, et un CO₂ divisé par près de dix. 52 608 heures de production analysées.</p>
+        <div class="barre-enr" aria-hidden="true"><span style="width: 92%"></span></div>
+        <div class="barre-legende" aria-hidden="true"><span>renouvelable 2024</span><span>92 %</span></div>
+        <span class="ouvrir">Ouvrir l'analyse <span class="fleche">→</span></span>
+      </a>
+      <a class="tuile" href="/btp">
+        <span class="etiquette">02 · BTP · marchés publics</span>
+        <span class="grand">93 %</span>
+        <p>du montant des 6 022 marchés de travaux va à des entreprises de l'île.</p>
+        <span class="ouvrir">Ouvrir <span class="fleche">→</span></span>
+      </a>
+      <a class="tuile" href="/observatoire">
+        <span class="etiquette">03 · Observatoire · 8 sources</span>
+        <span class="grand">×22</span>
+        <p>de pluie sur les hauts de Sainte-Rose par rapport à la côte Ouest. 24 communes comparées.</p>
+        <span class="ouvrir">Ouvrir <span class="fleche">→</span></span>
+      </a>
+      <a class="tuile" href="/parc">
+        <span class="etiquette">04 · Parc & IA · démo</span>
+        <span class="grand">0</span>
+        <p>donnée personnelle envoyée à l'IA : tout est anonymisé sur le serveur, en Rust.</p>
+        <span class="ouvrir">Essayer <span class="fleche">→</span></span>
+      </a>
+      <a class="tuile" href="/projets">
+        <span class="etiquette">05 · Applications · LoueTonEngin</span>
+        <span class="grand">918</span>
+        <p>tests automatiques sur ma plateforme de location de matériel BTP.</p>
+        <span class="ouvrir">Ouvrir <span class="fleche">→</span></span>
+      </a>
+      <a class="tuile citron bande" href="/portfolio">
+        <b>Tout le portfolio</b>
+        <p>Le détail de chaque projet, les outils utilisés, et ma disponibilité.</p>
+        <span class="grand" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============ Terrain ============ -->
+  <section class="bloc conteneur">
+    <div class="relief terrain">
+      <blockquote>J'ai passé quinze ans sur les chantiers avant d'ouvrir un tableur. <em>On parle le même langage.</em></blockquote>
+      <p>BTP, diagnostic immobilier, sept ans en Martinique, puis une plateforme de location d'engins : je sais ce qu'est un chantier en retard,
+        une machine immobilisée ou un devis qui attend. Avec un artisan, un loueur ou un bailleur, on va droit à ce qui compte.
+        Pour le secteur sur l'île, voyez <a href="/btp">l'analyse des 6 022 marchés publics de travaux</a>.</p>
+    </div>
+  </section>
+
+  <!-- ============ Méthode ============ -->
+  <section class="bloc conteneur" id="methode">
+    <div class="bloc-tete">
+      <div><span class="surtitre">Comment je travaille</span>
+        <h2>Simple, au forfait, sans surprise.</h2></div>
+    </div>
+    <ol class="etapes">
+      <li class="etape"><span class="rond">1</span><h3>20 minutes pour en parler</h3>
+        <p>Gratuit, en visio. Vous décrivez ce qui vous prend du temps ; je vous dis franchement si je peux aider.</p></li>
+      <li class="etape"><span class="rond">2</span><h3>Un devis au forfait</h3>
+        <p>Un prix fixe et un résultat précis, écrits avant de commencer. Pas de facture qui gonfle en route.</p></li>
+      <li class="etape"><span class="rond">3</span><h3>Un point chaque semaine</h3>
+        <p>Vous voyez le travail avancer et vous corrigez le tir tôt, pas à la livraison.</p></li>
+      <li class="etape"><span class="rond">4</span><h3>Une livraison à vous</h3>
+        <p>Le code, les fichiers et une courte formation : l'outil reste à vous, avec ou sans moi.</p></li>
+    </ol>
+  </section>
+
+  <!-- ============ Questions ============ -->
+  <section class="bloc conteneur">
+    <div class="bloc-tete"><div><span class="surtitre">Questions fréquentes</span><h2>Ce qu'on me demande souvent.</h2></div></div>
+    <div class="faq-grille">
+      <div>
+        <details class="faq"><summary>Je n'ai pas de « données », juste des fichiers Excel.</summary>
+          <p>C'est le cas le plus courant, et c'est suffisant. Tableurs, exports de caisse ou de comptabilité : c'est exactement avec ça que je travaille.</p></details>
+        <details class="faq"><summary>Mes données sont confidentielles.</summary>
+          <p>Elles restent chez vous ou sur un serveur que vous choisissez. Je peux signer un accord de confidentialité, et rien de personnel
+            n'est envoyé à une IA sans être anonymisé d'abord.</p></details>
+      </div>
+      <div>
+        <details class="faq"><summary>Faut-il acheter des licences ?</summary>
+          <p>Pas forcément. Si vous avez Microsoft 365, Power BI est souvent une bonne option ; sinon, un tableau de bord en page web ne coûte rien en licence.</p></details>
+        <details class="faq"><summary>Travaillez-vous à distance ?</summary>
+          <p>Oui, en visio, et sur place à La Réunion dès mon installation sur l'île.</p></details>
       </div>
     </div>
   </section>
 
-  <section class="grid lg:grid-cols-3 gap-4">
-    <div class="card"><h3>Des chiffres vérifiés</h3>
-      <p class="text-sm muted mt-1">Je recalcule ce qui est publié et je compare : je retrouve la part renouvelable d'EDF à 0,04 point près,
-        et je confronte la production heure par heure au bilan annuel. Les écarts et les limites sont affichés, pas cachés.</p></div>
-    <div class="card"><h3>Le métier avant l'outil</h3>
-      <p class="text-sm muted mt-1">Délais du fret maritime, climatisation de l'été austral, pluie et accidents sur les routes de l'île :
-        une analyse utile commence par comprendre le terrain. Sept ans en Martinique et des années de terrain me l'ont appris.</p></div>
-    <div class="card"><h3>L'IA, proprement</h3>
-      <p class="text-sm muted mt-1">J'utilise l'IA là où elle fait gagner du temps, sans y envoyer de données personnelles : c'est la condition
-        pour qu'une entreprise ose s'en servir.</p></div>
+  <!-- ============ Appel ============ -->
+  <section class="relief appel">
+    <div class="conteneur">
+      <span class="surtitre">Prochaine étape</span>
+      <h2 style="margin-top: 12px">Une tâche vous prend trop de temps ?<br><span>Parlons-en.</span></h2>
+      <p>Décrivez-moi en deux lignes ce qui vous pèse : je vous réponds sous 48 heures.</p>
+      <div class="actions">
+        <a class="btn" href="mailto:contact@axelclaude.fr?subject=Demande%20de%20rendez-vous">contact@axelclaude.fr <span class="fleche">→</span></a>
+        <a class="btn-ghost" href="https://www.linkedin.com/in/axel-claude/">LinkedIn</a>
+      </div>
+    </div>
   </section>
 </main>
+{% include "partials/pied.html" %}
+
+<script>
+/* Le terminal de l'ouverture : quatre requêtes, quatre chiffres réels du portfolio. Sans JavaScript, le premier reste affiché. */
+(function () {
+  const exemples = [
+    { req: [["mc","SELECT"]," part_renouvelable\n",["mc","FROM"]," ",["tb","edf_production"],"\n",["mc","WHERE"]," annee = 2024;"],
+      res: "92 %", txt: "de l'électricité de La Réunion est renouvelable, contre 28 % en 2021.", url: "/energie" },
+    { req: [["mc","SELECT"]," count(*)\n",["mc","FROM"]," ",["tb","marches_travaux"],"\n",["mc","WHERE"]," departement = '974';"],
+      res: "6 022", txt: "marchés publics de travaux analysés : 93 % du montant va à des entreprises de l'île.", url: "/btp" },
+    { req: [["mc","SELECT"]," count(*)\n",["mc","FROM"]," ",["tb","ventes_immobilieres"],";"],
+      res: "54 000", txt: "ventes immobilières croisées avec l'emploi, le climat et les accidents, commune par commune.", url: "/observatoire" },
+    { req: [["mc","SELECT"]," count(*)\n",["mc","FROM"]," ",["tb","envois_ia"],"\n",["mc","WHERE"]," contient_nom_reel;"],
+      res: "0", txt: "donnée personnelle envoyée à l'IA : les textes sont anonymisés sur le serveur avant tout résumé.", url: "/parc" },
+  ];
+  const zReq = document.getElementById("t-req"), zRes = document.getElementById("t-res");
+  const points = document.querySelectorAll(".terminal-points button");
+  const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let i = 0, minuteur = null, frappe = null;
+
+  function morceaux(req) {  // [texte, classe] caractère par caractère, pour taper la requête
+    const out = [];
+    for (const m of req) { const [cl, t] = Array.isArray(m) ? m : [null, m]; for (const c of t) out.push([c, cl]); }
+    return out;
+  }
+  function rendre(chars, n, curseur) {
+    zReq.textContent = "";
+    let courant = null, cl = undefined;
+    for (let k = 0; k < n; k++) {
+      const [c, c2] = chars[k];
+      if (c2 !== cl || !courant) { courant = c2 ? Object.assign(document.createElement("span"), { className: c2 }) : document.createTextNode(""); zReq.append(courant); cl = c2; }
+      if (courant.nodeType === 3) courant.textContent += c; else courant.textContent += c;
+    }
+    if (curseur) zReq.append(Object.assign(document.createElement("span"), { className: "car" }));
+  }
+  function montrer(k) {
+    i = k; clearTimeout(minuteur); clearInterval(frappe);
+    const e = exemples[k], chars = morceaux(e.req);
+    points.forEach((p, j) => p.setAttribute("aria-pressed", j === k));
+    zRes.style.opacity = 0;
+    const fin = () => {
+      zRes.innerHTML = "";
+      zRes.append(Object.assign(document.createElement("b"), { textContent: e.res }),
+                  Object.assign(document.createElement("small"), { textContent: e.txt }),
+                  Object.assign(document.createElement("a"), { href: e.url, textContent: "Voir l'analyse →" }));
+      zRes.style.opacity = 1;
+      minuteur = setTimeout(() => montrer((i + 1) % exemples.length), calme ? 9000 : 5200);
+    };
+    if (calme) { rendre(chars, chars.length, false); fin(); return; }
+    let n = 0;
+    frappe = setInterval(() => { n += 1; rendre(chars, n, true); if (n >= chars.length) { clearInterval(frappe); setTimeout(fin, 260); } }, 26);
+  }
+  points.forEach((p, j) => p.addEventListener("click", () => montrer(j)));
+  // On laisse lire le premier exemple, déjà affiché, avant d'enchaîner
+  minuteur = setTimeout(() => montrer(1), 5200);
+})();
+</script>
 </body>
 </html>

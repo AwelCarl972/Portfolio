@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/static/favicon.svg"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Réalisations — Axel Claude, data analyst à La Réunion</title>
+  <meta name="description" content="Portfolio d'Axel Claude, data analyst certifié Le Wagon : SQL, Python, Rust, tableaux de bord et IA, sur des données publiques de La Réunion. Installation sur l'île dans les 30 jours suivant l'embauche.">
+  <link rel="stylesheet" href="/static/theme.css?v={{ v }}">
+  <style>
+    .conteneur { max-width: 76rem; margin: 0 auto; padding: 0 24px; }
+    @media (max-width: 720px) { .conteneur { padding: 0 16px; } }
+    .surtitre { font: 500 12.5px var(--mono); letter-spacing: .04em; color: var(--accent); text-transform: uppercase; }
+
+    /* Encadré recruteur */
+    .recrute { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 0; margin-top: 32px; background: var(--surface-1);
+               border: 1px solid var(--border); border-radius: 22px; box-shadow: var(--ombre); overflow: hidden; }
+    .recrute > div { padding: 26px 28px; }
+    .recrute > div + div { background: var(--surface-2); border-left: 1px solid var(--border); }
+    .recrute h2 { font-size: 26px; font-weight: 700; line-height: 1.1; margin-top: 8px; }
+    .recrute p { margin-top: 10px; font-size: 15.5px; color: var(--text-secondary); line-height: 1.6; }
+    .recrute .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .recrute .btn-ghost { color: var(--text-primary); border-color: var(--border); }
+    .dispo { display: inline-flex; align-items: center; gap: 8px; font: 500 12px var(--mono); color: var(--accent); }
+    .dispo::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #9bd300; box-shadow: 0 0 8px #c8f03c; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .tag { font: 500 12.5px var(--mono); border: 1px solid var(--border); background: var(--surface-1); border-radius: 8px; padding: 4px 9px; }
+    @media (max-width: 860px) { .recrute { grid-template-columns: 1fr; } .recrute > div + div { border-left: 0; border-top: 1px solid var(--border); } .recrute > div { padding: 22px 20px; } }
+
+    /* Liste des réalisations : une rangée par projet */
+    .projets { margin-top: 56px; border-top: 1px solid var(--border); }
+    .projet { display: grid; grid-template-columns: 80px minmax(0, 1.25fr) minmax(0, 1fr) 56px; gap: 28px; align-items: center;
+              padding: 30px 8px; border-bottom: 1px solid var(--border); transition: background .2s; border-radius: 0; }
+    .projet:hover { background: var(--surface-1); }
+    .projet:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .projet .num { font: 700 44px/1 var(--titre); color: transparent; -webkit-text-stroke: 1.5px var(--axis); letter-spacing: -.04em; transition: -webkit-text-stroke-color .2s; }
+    .projet:hover .num { -webkit-text-stroke-color: var(--accent); }
+    .projet .etiquette { font: 500 12px var(--mono); color: var(--text-secondary); }
+    .projet h3 { font-size: clamp(22px, 2.4vw, 30px); font-weight: 700; line-height: 1.1; margin-top: 6px; }
+    .projet p { margin-top: 8px; font-size: 15px; color: var(--text-secondary); line-height: 1.55; }
+    .projet .pile { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .projet .pile span { font: 500 11.5px var(--mono); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px; }
+    .projet .chiffre { font: 700 clamp(38px, 4.4vw, 58px)/1 var(--titre); letter-spacing: -.04em; }
+    .projet .chiffre-txt { margin-top: 6px; font-size: 13.5px; color: var(--text-secondary); max-width: 22em; }
+    .projet .chiffre span.surligne { padding: 0 .1em; }
+    .projet .aller { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--border); font-size: 20px;
+                     transition: background .2s, color .2s, border-color .2s, transform .2s; }
+    .projet:hover .aller { background: var(--accent-fill); color: var(--on-accent); border-color: var(--accent-fill); transform: rotate(-45deg); }
+    @media (max-width: 900px) {
+      .projet { grid-template-columns: 52px minmax(0, 1fr); gap: 8px 16px; padding: 24px 4px; }
+      .projet .num { font-size: 32px; grid-row: span 2; align-self: start; }
+      .projet > div:nth-child(3) { grid-column: 2; }
+      .projet .aller { display: none; }
+    }
+
+    /* Principes */
+    .principes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 56px; }
+    .principe { padding: 24px; border-radius: 20px; background: var(--surface-1); border: 1px solid var(--border); }
+    .principe h3 { font-size: 19px; font-weight: 700; }
+    .principe p { margin-top: 8px; font-size: 14.5px; color: var(--text-secondary); line-height: 1.55; }
+    .principe .ico { font: 600 22px var(--mono); color: var(--accent); }
+    @media (max-width: 860px) { .principes { grid-template-columns: 1fr; } }
+  </style>
+  <link rel="stylesheet" href="/static/tailwind.css?v={{ v }}">
+</head>
+<body class="viz-root">
+{% set rubrique = "realisations" %}{% set titre = "Réalisations" %}
+{% set accroche = "Cinq analyses sur de vraies données publiques de La Réunion, et une application en production. Je nettoie les données en SQL, je contrôle les chiffres, puis je les explique en clair, avec le code visible sous chaque graphique." %}
+{% set sources = "EDF · Insee · Météo-France · commande publique (DECP) · SIRENE · Sitadel · data.regionreunion.com" %}
+{% include "partials/entete.html" %}
+
+<main id="contenu" class="conteneur">
+  <section class="recrute">
+    <div>
+      <span class="dispo">disponible · CDI ou CDD</span>
+      <h2>Vous recrutez un data analyst à La Réunion ?</h2>
+      <p>Certifié concepteur développeur en IA et analyse big data (Le Wagon, RNCP niveau 6). Installation sur l'île
+        <b>dans les 30 jours qui suivent l'embauche</b>, le temps de réserver les billets et de déménager. J'ai vécu sept ans
+        en Martinique : la vie dans un département d'outre-mer, je la connais déjà.</p>
+      <div class="actions">
+        <a class="btn" href="/cv">Voir mon parcours <span class="fleche">→</span></a>
+        <a class="btn-ghost" href="/static/cv/CV-Axel-Claude-Data-Analyst.pdf?v={{ v }}" download>CV en PDF</a>
+      </div>
+    </div>
+    <div>
+      <span class="surtitre">Outils</span>
+      <div class="tags">
+        <span class="tag">SQL avancé · DuckDB</span><span class="tag">Power BI · DAX · Power Query</span><span class="tag">Python · pandas</span>
+        <span class="tag">ECharts · Looker Studio</span><span class="tag">FastAPI · HTMX</span><span class="tag">Rust</span><span class="tag">API Claude</span><span class="tag">Git · Docker</span>
+      </div>
+      <p style="font-size: 14px">Français langue maternelle, anglais B1 (en progression).</p>
+    </div>
+  </section>
+
+  <div class="projets">
+    <a class="projet" href="/energie">
+      <span class="num">01</span>
+      <div><span class="etiquette">Électricité de La Réunion · open data EDF</span>
+        <h3>La bascule renouvelable, heure par heure</h3>
+        <p>52 608 heures de production analysées, un piège de fuseau horaire corrigé, et la part renouvelable d'EDF retrouvée à 0,04 point près. Existe aussi en version Power BI.</p>
+        <div class="pile"><span>SQL</span><span>DuckDB</span><span>ECharts</span><span>Power BI</span></div></div>
+      <div><div class="chiffre">28 % → <span class="surligne">92 %</span></div><p class="chiffre-txt">d'électricité renouvelable entre 2021 et 2024, CO₂ divisé par près de dix.</p></div>
+      <span class="aller" aria-hidden="true">→</span>
+    </a>
+    <a class="projet" href="/btp">
+      <span class="num">02</span>
+      <div><span class="etiquette">BTP à La Réunion · marchés publics, SIRENE, permis</span>
+        <h3>Qui commande, qui construit</h3>
+        <p>Les 6 022 marchés publics de travaux de l'île : qui commande, qui gagne, avec combien de concurrents. Chaque acheteur et chaque entreprise nommés par le répertoire SIRENE.</p>
+        <div class="pile"><span>SQL</span><span>DECP</span><span>SIRENE</span><span>Sitadel</span></div></div>
+      <div><div class="chiffre"><span class="surligne">93 %</span></div><p class="chiffre-txt">du montant va à des entreprises établies à La Réunion.</p></div>
+      <span class="aller" aria-hidden="true">→</span>
+    </a>
+    <a class="projet" href="/observatoire">
+      <span class="num">03</span>
+      <div><span class="etiquette">Observatoire Réunion · 8 sources publiques</span>
+        <h3>Un tableau de bord, 24 communes</h3>
+        <p>Prix de l'immobilier, emploi, accidents de la route et climat comparés commune par commune. 54 000 ventes, 9 200 accidents, 249 stations Météo-France, avec un contrôle de qualité en Rust.</p>
+        <div class="pile"><span>SQL</span><span>Rust</span><span>HTMX</span><span>ECharts</span></div></div>
+      <div><div class="chiffre"><span class="surligne">×22</span></div><p class="chiffre-txt">de pluie sur les hauts de Sainte-Rose par rapport à la côte Ouest.</p></div>
+      <span class="aller" aria-hidden="true">→</span>
+    </a>
+    <a class="projet" href="/parc">
+      <span class="num">04</span>
+      <div><span class="etiquette">Parc & IA · démo sur données simulées</span>
+        <h3>L'IA sans fuite de données</h3>
+        <p>Maintenance prédictive d'un parc d'engins, et des comptes rendus résumés par Claude après une anonymisation faite sur le serveur, par un programme en Rust.</p>
+        <div class="pile"><span>Rust</span><span>API Claude</span><span>SQL</span><span>FastAPI</span></div></div>
+      <div><div class="chiffre"><span class="surligne">0</span></div><p class="chiffre-txt">donnée personnelle envoyée à l'IA.</p></div>
+      <span class="aller" aria-hidden="true">→</span>
+    </a>
+    <a class="projet" href="/projets">
+      <span class="num">05</span>
+      <div><span class="etiquette">Applications · LoueTonEngin, Le Wagon, trading</span>
+        <h3>Une application en production, et d'autres projets</h3>
+        <p>LoueTonEngin, ma plateforme de location de matériel BTP. Mon projet final Le Wagon sur les bornes de recharge, et des stratégies de trading relues sans se fier au meilleur résultat.</p>
+        <div class="pile"><span>Rust</span><span>Next.js</span><span>PostgreSQL</span><span>MQL5</span></div></div>
+      <div><div class="chiffre"><span class="surligne">918</span></div><p class="chiffre-txt">tests automatiques sur LoueTonEngin.</p></div>
+      <span class="aller" aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  <section class="principes">
+    <div class="principe"><span class="ico">✓</span><h3>Des chiffres vérifiés</h3>
+      <p>Je recalcule ce qui est publié et je compare : je confronte la production heure par heure au bilan annuel. Les écarts et les limites sont affichés, pas cachés.</p></div>
+    <div class="principe"><span class="ico">⌂</span><h3>Le métier avant l'outil</h3>
+      <p>Fret maritime, climatisation de l'été austral, pluie et accidents sur les routes de l'île : une analyse utile commence par comprendre le terrain.</p></div>
+    <div class="principe"><span class="ico">◐</span><h3>L'IA, proprement</h3>
+      <p>J'utilise l'IA là où elle fait gagner du temps, sans y envoyer de données personnelles : c'est la condition pour qu'une entreprise ose s'en servir.</p></div>
+  </section>
+</main>
+{% include "partials/pied.html" %}
+</body>
+</html>
