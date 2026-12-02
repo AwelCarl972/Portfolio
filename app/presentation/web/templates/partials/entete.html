@@ -9,6 +9,7 @@
   ("btp", "BTP", "/btp"),
   ("parc", "Parc & IA", "/parc"),
   ("projets", "Applications", "/projets"),
+  ("sites", "Sites web", "/sites"),
 ] -%}
 <a class="saut" href="#contenu">Aller au contenu</a>
 <header class="site">
@@ -31,12 +32,12 @@
     <h1>{{ titre }}</h1>
     {% if accroche %}<p class="bandeau-accroche">{{ accroche }}</p>{% endif %}
     {% if sources %}<p class="bandeau-sources">{{ sources }}</p>{% endif %}
-    {% if projet %}
+    {% if projet or rubrique == "realisations" %}
     <nav class="sous-nav" aria-label="Les réalisations">
       {% for cle, nom, url in realisations %}
       <a href="{{ url }}" {% if cle == projet %}aria-current="page"{% endif %}><span class="sous-num">{{ "%02d"|format(loop.index) }}</span>{{ nom }}</a>
       {% endfor %}
-      {% if projet not in realisations|map(attribute=0) %}<a href="#" aria-current="page"><span class="sous-num">+</span>{{ titre }}</a>{% endif %}
+      {% if projet and projet not in realisations|map(attribute=0) %}<a href="#" aria-current="page"><span class="sous-num">+</span>{{ titre }}</a>{% endif %}
     </nav>
     {% endif %}
   </div>

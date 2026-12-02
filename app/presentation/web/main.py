@@ -26,6 +26,7 @@ from app.domain.territory import REGIONS
 
 from .deps import get_analyze, get_btp, get_energie, get_francophonie, get_overview, get_projets, get_store, get_territory
 from .quota import depuis_env
+from . import vitrine
 
 @asynccontextmanager
 async def demarrage(_app):
@@ -66,7 +67,7 @@ def cv(request: Request):
 # --- Robots : ce que les moteurs voient --------------------------------------------------------------------------
 SITE = os.environ.get("SITE_URL", "https://axelclaude.fr").rstrip("/")
 # Pages présentées aux recruteurs de La Réunion, dans l'ordre du menu
-PAGES_PUBLIQUES = ["/", "/portfolio", "/observatoire", "/energie", "/btp", "/parc", "/projets", "/cv"]
+PAGES_PUBLIQUES = ["/", "/portfolio", "/observatoire", "/energie", "/btp", "/parc", "/projets", "/sites", "/cv"]
 # Accessibles par lien direct, mais hors des moteurs : la version « Canada » du portfolio
 HORS_MOTEURS = {"/francophonie", "/static/cv/CV-Axel-Claude-Data-Analyst-EN.pdf"}
 
@@ -123,6 +124,12 @@ def portfolio(request: Request):
     return templates.TemplateResponse(request, "portfolio.html", {})
 
 
+@app.get("/sites", response_class=HTMLResponse)
+def sites(request: Request):
+    """Les sites réalisés, avec un aperçu utilisable quand le site autorise l'iframe (sinon sa capture)."""
+    return templates.TemplateResponse(request, "sites.html", {"sites": vitrine.SITES, "vivant": vitrine.apercus()})
+
+
 @app.get("/services", include_in_schema=False)
 def services():
     """Ancienne adresse de la page client, devenue l'accueil."""
@@ -163,6 +170,7 @@ def _panneau(uc, region: str):
 
 
 def _prechauffer():
+    vitrine.rafraichir()  # en tâche de fond : la vérification des aperçus ne retarde pas le démarrage
     territoire = get_territory()
     if territoire.available():
         for r in ["ALL", *REGIONS]:

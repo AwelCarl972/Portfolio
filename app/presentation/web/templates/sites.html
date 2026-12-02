@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/static/favicon.svg"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sites web réalisés — Axel Claude</title>
+  <meta name="description" content="Les sites et applications web réalisés par Axel Claude, à essayer directement dans la page : LoueTonEngin, MonGrosEngin, Maromme Tir Sportif, comité départemental de tir 76.">
+  <link rel="stylesheet" href="/static/theme.css?v={{ v }}">
+  <style>
+    .conteneur { max-width: 80rem; margin: 0 auto; padding: 0 24px; }
+    @media (max-width: 720px) { .conteneur { padding: 0 16px; } }
+    .intro { margin-top: 32px; max-width: 52em; font-size: 15.5px; color: var(--text-secondary); line-height: 1.6; }
+
+    .site { display: grid; grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.5fr); gap: 36px; align-items: start; padding: 48px 0; border-bottom: 1px solid var(--border); }
+    .site:last-child { border-bottom: 0; }
+    .site-info { position: sticky; top: 84px; }
+    .site-num { font: 700 56px/0.85 var(--titre); color: transparent; -webkit-text-stroke: 1.5px var(--axis); letter-spacing: -.05em; }
+    .site-genre { display: block; margin-top: 14px; font: 500 12px var(--mono); color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+    .site h2 { font-size: clamp(26px, 3vw, 36px); font-weight: 700; line-height: 1.05; letter-spacing: -.03em; margin-top: 6px; }
+    .site-periode { font: 500 12.5px var(--mono); color: var(--text-secondary); margin-top: 6px; }
+    .site-resume { margin-top: 14px; font-size: 15px; line-height: 1.6; color: var(--text-secondary); }
+    .site ul { margin-top: 14px; display: grid; gap: 7px; font-size: 14.5px; }
+    .site li { display: flex; gap: 10px; } .site li::before { content: "→"; color: var(--accent); font-family: var(--mono); flex: none; }
+    .pile { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+    .pile span { font: 500 11.5px var(--mono); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px; background: var(--surface-1); }
+    .site .actions { margin-top: 22px; }
+
+    /* Le navigateur factice */
+    .navigateur { border-radius: 16px; overflow: hidden; background: #0a0b0d; border: 1px solid rgba(255,255,255,.08); box-shadow: 0 24px 60px rgba(17,19,23,.22); }
+    .nav-barre { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: #16191e; border-bottom: 1px solid rgba(255,255,255,.07); }
+    .nav-points { display: flex; gap: 6px; } .nav-points i { width: 10px; height: 10px; border-radius: 50%; background: #2a2e35; }
+    .nav-url { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px; background: #0e1013;
+               font: 500 12.5px var(--mono); color: #c3c7cc; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .nav-url svg { width: 12px; height: 12px; flex: none; color: #c8f03c; }
+    .nav-modes { display: flex; gap: 2px; padding: 2px; border-radius: 9px; background: #0e1013; }
+    .nav-modes button { font-size: 12.5px; font-weight: 500; color: #9aa0a8; padding: 4px 10px; border-radius: 7px; }
+    .nav-modes button[aria-pressed="true"] { background: #c8f03c; color: #111317; font-weight: 600; }
+    .nav-modes button:focus-visible, .nav-ouvrir:focus-visible, .activer:focus-visible { outline: 2px solid #c8f03c; outline-offset: 2px; }
+    .nav-ouvrir { color: #9aa0a8; font-size: 16px; padding: 2px 6px; border-radius: 6px; } .nav-ouvrir:hover { color: #c8f03c; }
+
+    .ecran { position: relative; overflow: hidden; background: #08090b; }
+    .ecran[data-mode="bureau"] { aspect-ratio: 16 / 10; }
+    .ecran[data-mode="mobile"] { height: 640px; display: grid; place-items: center; background:
+        radial-gradient(60% 50% at 50% 40%, rgba(200,240,60,.06), transparent 70%), #08090b; }
+    .poster { display: block; }
+    .ecran[data-mode="bureau"] .poster.mobile, .ecran[data-mode="mobile"] .poster.bureau { display: none; }
+    .ecran[data-mode="bureau"] .poster.bureau { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+    .telephone { position: relative; border-radius: 34px; padding: 10px; background: #1a1d22; border: 1px solid rgba(255,255,255,.12);
+                 box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+    .telephone::before { content: ""; position: absolute; top: 16px; left: 50%; width: 70px; height: 6px; margin-left: -35px; border-radius: 6px; background: #0a0b0d; z-index: 2; }
+    .telephone-ecran { position: relative; overflow: hidden; border-radius: 26px; background: #fff; }
+    .ecran[data-mode="bureau"] .telephone { display: contents; }
+    .ecran[data-mode="bureau"] .telephone::before { display: none; }
+    .ecran[data-mode="bureau"] .telephone-ecran { position: absolute; inset: 0; border-radius: 0; }
+    .poster.mobile { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+    iframe.vivant { position: absolute; top: 0; left: 0; border: 0; background: #fff; transform-origin: 0 0; }
+
+    .voile { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(transparent 40%, rgba(10,11,13,.55)); z-index: 3; }
+    .activer { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 999px; font-weight: 600; font-size: 15px;
+               background: #c8f03c; color: #111317; box-shadow: 0 10px 30px rgba(0,0,0,.4); transition: transform .15s; }
+    .activer:hover { transform: scale(1.04); }
+    .activer svg { width: 16px; height: 16px; }
+    .capture { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+               padding: 10px 14px; border-radius: 12px; background: rgba(17,19,23,.88); color: #e9ebe4; font-size: 13px; backdrop-filter: blur(6px); }
+    .capture a { color: #c8f03c; font-weight: 600; text-decoration: underline; }
+    .chargement { position: absolute; inset: 0; display: grid; place-items: center; color: #9aa0a8; font: 500 13px var(--mono); z-index: 1; }
+
+    @media (max-width: 980px) {
+      .site { grid-template-columns: 1fr; gap: 22px; padding: 36px 0; }
+      .site-info { position: static; }
+      .site-num { font-size: 40px; }
+    }
+    @media (max-width: 560px) {
+      .nav-points { display: none; }
+      .ecran[data-mode="mobile"] { height: 560px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .activer:hover { transform: none; } }
+  </style>
+  <link rel="stylesheet" href="/static/tailwind.css?v={{ v }}">
+</head>
+<body class="viz-root">
+{% set rubrique = "realisations" %}{% set projet = "sites" %}{% set titre = "Sites web" %}
+{% set accroche = "Quatre sites en ligne, conçus, développés et hébergés par mes soins. Essayez-les directement ici, en version ordinateur ou téléphone." %}
+{% set sources = "Rust · Next.js · PostgreSQL · PHP · SQLite · Caddy · Docker" %}
+{% include "partials/entete.html" %}
+
+<main id="contenu" class="conteneur">
+  <p class="intro">Chaque aperçu est le vrai site, pas une image : cliquez dessus pour le parcourir sans quitter la page. Les espaces réservés
+    (connexion, back-office) restent sur le site lui-même ; la flèche ↗ l'ouvre dans un nouvel onglet.</p>
+
+  {% for s in sites %}
+  <article class="site" id="{{ s.cle }}">
+    <div class="site-info">
+      <span class="site-num" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
+      <span class="site-genre">{{ s.genre }}</span>
+      <h2>{{ s.nom }}</h2>
+      <p class="site-periode">{{ s.domaine }} · {{ s.periode }}</p>
+      <p class="site-resume">{{ s.resume }}</p>
+      <ul>{% for p in s.points %}<li>{{ p }}</li>{% endfor %}</ul>
+      <div class="pile">{% for t in s.pile %}<span>{{ t }}</span>{% endfor %}</div>
+      <div class="actions"><a class="btn" href="{{ s.url }}" target="_blank" rel="noopener">Visiter {{ s.domaine }} <span class="fleche">↗</span></a></div>
+    </div>
+
+    <div class="navigateur" data-url="{{ s.url }}" data-nom="{{ s.nom }}" data-vivant="{{ 1 if vivant[s.cle] else 0 }}">
+      <div class="nav-barre">
+        <span class="nav-points" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="nav-url"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>{{ s.domaine }}</span>
+        <span class="nav-modes" role="group" aria-label="Taille de l'aperçu">
+          <button type="button" data-mode="bureau" aria-pressed="true">Ordinateur</button>
+          <button type="button" data-mode="mobile" aria-pressed="false">Téléphone</button>
+        </span>
+        <a class="nav-ouvrir" href="{{ s.url }}" target="_blank" rel="noopener" aria-label="Ouvrir {{ s.domaine }} dans un nouvel onglet">↗</a>
+      </div>
+      <div class="ecran" data-mode="bureau">
+        <div class="telephone"><div class="telephone-ecran">
+          <img class="poster bureau" src="/static/sites/{{ s.cle }}-bureau.jpg?v={{ v }}" width="1280" height="800" loading="lazy" alt="Page d'accueil de {{ s.domaine }} sur ordinateur">
+          <img class="poster mobile" src="/static/sites/{{ s.cle }}-mobile.jpg?v={{ v }}" width="585" height="1170" loading="lazy" alt="Page d'accueil de {{ s.domaine }} sur téléphone">
+          {% if vivant[s.cle] %}
+          <div class="voile"><button type="button" class="activer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Essayer le site ici</button></div>
+          {% else %}
+          <p class="capture">Capture d'écran : ce site n'autorise pas encore l'aperçu ici. <a href="{{ s.url }}" target="_blank" rel="noopener">Ouvrir le vrai site ↗</a></p>
+          {% endif %}
+        </div></div>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</main>
+{% include "partials/pied.html" %}
+
+<script>
+/* Aperçus : le site n'est chargé qu'au clic (quatre sites d'un coup, c'est lourd, et une iframe capte le défilement).
+   En mode ordinateur, la page est rendue à 1280 px de large puis réduite à la taille du cadre ; en mode téléphone, à 390 px. */
+(function () {
+  const TAILLES = { bureau: [1280, 800], mobile: [390, 780] };
+  const petit = matchMedia("(max-width: 720px)").matches;
+
+  function ajuster(nav) {
+    const ecran = nav.querySelector(".ecran"), cadre = nav.querySelector(".telephone-ecran");
+    const mode = ecran.dataset.mode, [l, h] = TAILLES[mode], f = nav.querySelector("iframe");
+    if (mode === "mobile") {
+      const dispo = ecran.clientHeight - 40, larg = ecran.clientWidth - 40;
+      const e = Math.min(1, dispo / h, larg / l);
+      cadre.style.width = Math.round(l * e) + "px"; cadre.style.height = Math.round(h * e) + "px";
+      if (f) { f.style.width = l + "px"; f.style.height = h + "px"; f.style.transform = `scale(${e})`; }
+    } else {
+      cadre.style.width = cadre.style.height = "";
+      const e = ecran.clientWidth / l;
+      if (f) { f.style.width = l + "px"; f.style.height = Math.round(ecran.clientHeight / e) + "px"; f.style.transform = `scale(${e})`; }
+    }
+  }
+
+  function activer(nav) {
+    const cadre = nav.querySelector(".telephone-ecran");
+    const att = Object.assign(document.createElement("div"), { className: "chargement", textContent: "chargement…" });
+    const f = Object.assign(document.createElement("iframe"), { className: "vivant", src: nav.dataset.url, title: "Aperçu de " + nav.dataset.nom });
+    f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    f.addEventListener("load", () => att.remove());
+    nav.querySelector(".voile")?.remove();
+    cadre.querySelectorAll(".poster").forEach(p => p.style.visibility = "hidden");
+    cadre.append(att, f);
+    ajuster(nav);
+    f.focus();
+  }
+
+  document.querySelectorAll(".navigateur").forEach(nav => {
+    const ecran = nav.querySelector(".ecran");
+    nav.querySelectorAll(".nav-modes button").forEach(b => b.addEventListener("click", () => {
+      ecran.dataset.mode = b.dataset.mode;
+      nav.querySelectorAll(".nav-modes button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      ajuster(nav);
+    }));
+    nav.querySelector(".activer")?.addEventListener("click", () => activer(nav));
+    if (petit) nav.querySelector('.nav-modes button[data-mode="mobile"]').click();  // sur téléphone, la version ordinateur serait illisible
+    ajuster(nav);
+  });
+  addEventListener("resize", () => document.querySelectorAll(".navigateur").forEach(ajuster));
+})();
+</script>
+</body>
+</html>
