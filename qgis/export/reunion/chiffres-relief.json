@@ -1,0 +1,22 @@
+{
+  "stations": 105,
+  "plus_sec": [
+    481,
+    "Ferme Corail - Kelonia",
+    3
+  ],
+  "plus_arrose": [
+    10601,
+    "Hauts de Sainte-Rose",
+    820
+  ],
+  "mw_par_filiere": {
+    "hydraulique": 136,
+    "solaire": 58,
+    "biomasse": 210,
+    "thermique": 332,
+    "eolien": 29
+  },
+  "lignes": 84,
+  "postes": 27
+}

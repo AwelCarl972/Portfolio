@@ -1,0 +1,66 @@
+{
+  "ile": {
+    "coproprietes": 1104,
+    "lots": 49256,
+    "par_syndic": {
+      "professionnel": 453,
+      "aucun connu": 596,
+      "bénévole": 55
+    },
+    "par_commune": {
+      "Fort-de-France": 355,
+      "Schœlcher": 138,
+      "Les Trois-Îlets": 130,
+      "Le Lamentin": 111,
+      "Ducos": 56,
+      "Sainte-Luce": 47,
+      "Le Diamant": 47,
+      "Sainte-Anne": 33,
+      "Le Robert": 31,
+      "La Trinité": 30,
+      "Saint-Joseph": 20,
+      "Le Marin": 17,
+      "Rivière-Salée": 15,
+      "Sainte-Marie": 12,
+      "Le François": 11,
+      "Le Vauclin": 11,
+      "Saint-Esprit": 8,
+      "Les Anses-d'Arlet": 7,
+      "Case-Pilote": 7,
+      "Le Carbet": 4,
+      "Saint-Pierre": 4,
+      "Gros-Morne": 2,
+      "Le Lorrain": 2,
+      "Le Marigot": 2,
+      "Rivière-Pilote": 2,
+      "Le Morne-Rouge": 1,
+      "Basse-Pointe": 1
+    }
+  },
+  "dans_territoires_etudies": {
+    "coproprietes": 465,
+    "lots": 25513,
+    "par_syndic": {
+      "professionnel": 221,
+      "aucun connu": 227,
+      "bénévole": 17
+    },
+    "par_commune": {
+      "Fort-de-France": 354,
+      "Le Lamentin": 111
+    }
+  },
+  "en_zone_inondable": {
+    "coproprietes": 37,
+    "lots": 1103,
+    "par_syndic": {
+      "aucun connu": 20,
+      "professionnel": 15,
+      "bénévole": 2
+    },
+    "par_commune": {
+      "Fort-de-France": 35,
+      "Le Lamentin": 2
+    }
+  }
+}

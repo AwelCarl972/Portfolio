@@ -1,0 +1,3 @@
+# Dalles de relief Copernicus brutes : retéléchargeables (voir README), et les fichiers annexes créés par GDAL
+donnees/relief/
+*.aux.xml

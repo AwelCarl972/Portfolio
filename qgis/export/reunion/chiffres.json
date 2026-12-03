@@ -1,0 +1,74 @@
+{
+  "ile": {
+    "coproprietes": 2220,
+    "lots": 120789,
+    "par_syndic": {
+      "aucun connu": 898,
+      "bénévole": 86,
+      "professionnel": 1236
+    },
+    "par_commune": {
+      "Saint-Denis": 874,
+      "Saint-Paul": 371,
+      "Saint-Pierre": 236,
+      "Saint-Leu": 122,
+      "Le Tampon": 121,
+      "La Possession": 114,
+      "Sainte-Marie": 67,
+      "Le Port": 54,
+      "Saint-Louis": 43,
+      "Saint-André": 40,
+      "Les Avirons": 37,
+      "L'Étang-Salé": 34,
+      "Saint-Joseph": 28,
+      "Saint-Benoît": 21,
+      "Sainte-Suzanne": 14,
+      "Bras-Panon": 14,
+      "Les Trois-Bassins": 9,
+      "Petite-Île": 9,
+      "Entre-Deux": 6,
+      "La Plaine-des-Palmistes": 3,
+      "Saint-Philippe": 2,
+      "Salazie": 1
+    }
+  },
+  "dans_territoires_etudies": {
+    "coproprietes": 1185,
+    "lots": 62907,
+    "par_syndic": {
+      "professionnel": 677,
+      "bénévole": 37,
+      "aucun connu": 471
+    },
+    "par_commune": {
+      "Saint-Denis": 571,
+      "Saint-Paul": 215,
+      "Saint-Pierre": 207,
+      "Le Tampon": 110,
+      "Saint-André": 39,
+      "Saint-Joseph": 20,
+      "Saint-Benoît": 16,
+      "Sainte-Suzanne": 6,
+      "Sainte-Marie": 1
+    }
+  },
+  "en_zone_inondable": {
+    "coproprietes": 191,
+    "lots": 11057,
+    "par_syndic": {
+      "professionnel": 114,
+      "bénévole": 3,
+      "aucun connu": 74
+    },
+    "par_commune": {
+      "Saint-Paul": 79,
+      "Saint-Denis": 49,
+      "Saint-André": 35,
+      "Saint-Pierre": 15,
+      "Sainte-Suzanne": 5,
+      "Saint-Joseph": 4,
+      "Saint-Benoît": 3,
+      "Sainte-Marie": 1
+    }
+  }
+}

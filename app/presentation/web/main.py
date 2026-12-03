@@ -69,7 +69,7 @@ def cv(request: Request):
 # --- Robots : ce que les moteurs voient --------------------------------------------------------------------------
 SITE = os.environ.get("SITE_URL", "https://axelclaude.fr").rstrip("/")
 # Pages présentées aux recruteurs de La Réunion, dans l'ordre du menu
-PAGES_PUBLIQUES = ["/", "/portfolio", "/observatoire", "/energie", "/btp", "/martinique", "/martinique/electricite", "/reunion-martinique", "/parc", "/projets", "/sites", "/cv"]
+PAGES_PUBLIQUES = ["/", "/portfolio", "/observatoire", "/energie", "/btp", "/martinique", "/martinique/electricite", "/reunion-martinique", "/sig", "/parc", "/projets", "/sites", "/cv"]
 # Accessibles par lien direct, mais hors des moteurs : la version « Canada » du portfolio
 HORS_MOTEURS = {"/francophonie", "/static/cv/CV-Axel-Claude-Data-Analyst-EN.pdf"}
 
@@ -304,6 +304,12 @@ def comparatif(request: Request, uc: Annotated[ComparatifShowcase, Depends(get_c
     if not uc.available():
         return templates.TemplateResponse(request, "comparatif.html", {"missing": True})
     return templates.TemplateResponse(request, "comparatif.html", {"missing": False, "page": _page(uc)})
+
+
+@app.get("/sig", response_class=HTMLResponse)
+def sig(request: Request):
+    """Cartes QGIS : copropriétés et zones inondables, La Réunion et Martinique (images produites par qgis/)."""
+    return templates.TemplateResponse(request, "sig.html", {})
 
 
 @app.get("/francophonie", response_class=HTMLResponse)

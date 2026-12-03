@@ -1,0 +1,22 @@
+{
+  "stations": 58,
+  "plus_sec": [
+    1104,
+    "Trinite-Caravel",
+    26
+  ],
+  "plus_arrose": [
+    4683,
+    "Morne-Rouge-Champ",
+    350
+  ],
+  "mw_par_filiere": {
+    "solaire": 23,
+    "thermique": 381,
+    "biomasse": 76,
+    "dechets": 7,
+    "eolien": 15
+  },
+  "lignes": 95,
+  "postes": 13
+}

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/static/favicon.svg"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cartographie SIG avec QGIS — copropriétés, pluie et électricité, La Réunion et Martinique</title>
+  <meta name="description" content="Trois cartes QGIS pour La Réunion et la Martinique : copropriétés en zone inondable, pluie annuelle interpolée entre les stations Météo-France, centrales électriques et réseau 63 kV sur le relief.">
+  <link rel="stylesheet" href="/static/theme.css?v={{ v }}">
+  <style>
+    .lecture { border-left: 3px solid var(--s1); padding: 4px 0 4px 12px; font-size: 14px; max-width: 60em; }
+    .chiffres { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 900px) { .chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .ile-titre { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .ile-titre h2 { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+    .carte-sig { display: block; margin-top: 10px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff; }
+    .carte-sig img { display: block; width: 100%; height: auto; }
+    .liens { display: flex; flex-wrap: wrap; gap: 8px; }
+    .liens a { font-size: 14px; padding: 4px 12px; }
+    .etapes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 900px) { .etapes { grid-template-columns: minmax(0, 1fr); } }
+    .etapes h3 { font-weight: 600; }
+    .etapes ul { margin: 8px 0 0 18px; list-style: disc; font-size: 14px; display: grid; gap: 4px; color: var(--text-secondary); }
+    .comparer { font-size: 14px; line-height: 1.6; color: var(--text-secondary); max-width: 60em; }
+    .sommaire { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sommaire a { font-size: 14px; padding: 4px 12px; }
+    .theme { font-size: 26px; font-weight: 700; letter-spacing: -.02em; margin-top: 12px; scroll-margin-top: 80px; }
+    .theme small { display: block; font: 500 12.5px var(--mono); color: var(--accent); letter-spacing: .04em; text-transform: uppercase; }
+  </style>
+  <link rel="stylesheet" href="/static/tailwind.css?v={{ v }}">
+</head>
+<body class="viz-root">
+{% set rubrique = "realisations" %}{% set projet = "sig" %}{% set titre = "Cartographie SIG" %}{% set accroche = "Trois cartes QGIS sur les deux îles : copropriétés et inondations, pluie, électricité" %}{% set sources = "Registre des copropriétés · Géorisques (WFS) · Météo-France · OpenStreetMap · relief Copernicus 30 m · contours IGN → QGIS et PyQGIS : jointure spatiale, interpolation, ombrage, mise en page" %}
+{% include "partials/entete.html" %}
+
+<main id="contenu" class="max-w-7xl mx-auto px-3 py-4 sm:p-6 space-y-5">
+  <nav class="sommaire" aria-label="Les trois cartes">
+    <a class="btn-sm" href="#coproprietes">Copropriétés et zones inondables</a>
+    <a class="btn-sm" href="#pluie">La pluie</a>
+    <a class="btn-sm" href="#electricite">Centrales et réseau 63 kV</a>
+  </nav>
+
+  <h2 class="theme" id="coproprietes"><small>Vecteur · jointure spatiale</small>Copropriétés et zones inondables</h2>
+  <p class="lecture">Combien de copropriétés sont construites en zone inondable, et qui s'en occupe ? Pour répondre, il faut croiser deux
+    sources qui n'ont rien en commun sauf leur position sur la carte : le registre des copropriétés, où chaque immeuble a une adresse
+    géolocalisée, et les zones inondables cartographiées par l'État. C'est le travail d'un SIG. Les points sont colorés selon le
+    syndic déclaré au registre, et leur surface suit le nombre de lots.</p>
+
+  <section class="card space-y-4" aria-labelledby="titre-reunion">
+    <div class="ile-titre"><h2 id="titre-reunion">La Réunion</h2>
+      <div class="liens"><a class="btn-sm" href="/static/sig/reunion.pdf">Carte en PDF (A4)</a></div></div>
+    <div class="chiffres">
+      <div class="tile"><div class="tile-label">Copropriétés en zone inondable</div><div class="tile-value">191</div>
+        <div class="tile-sub muted">une sur six dans les territoires étudiés (1 185)</div></div>
+      <div class="tile"><div class="tile-label">Lots concernés</div><div class="tile-value">11 057</div>
+        <div class="tile-sub muted">logements, commerces, parkings</div></div>
+      <div class="tile"><div class="tile-label">Sans syndic connu</div><div class="tile-value">74</div>
+        <div class="tile-sub muted">près de quatre sur dix en zone inondable</div></div>
+      <div class="tile"><div class="tile-label">Commune la plus exposée</div><div class="tile-value">Saint-Paul</div>
+        <div class="tile-sub muted">79 copropriétés, autour de l'étang</div></div>
+    </div>
+    <a class="carte-sig" href="/static/sig/reunion.pdf"><img src="/static/sig/reunion.png?v={{ v }}" loading="lazy" width="1520" height="1075"
+      alt="Carte de La Réunion : 2 220 copropriétés en points colorés selon leur syndic, zones inondables en bleu, encart sur Saint-Denis"></a>
+  </section>
+
+  <section class="card space-y-4" aria-labelledby="titre-martinique">
+    <div class="ile-titre"><h2 id="titre-martinique">Martinique</h2>
+      <div class="liens"><a class="btn-sm" href="/static/sig/martinique.pdf">Carte en PDF (A4)</a></div></div>
+    <div class="chiffres">
+      <div class="tile"><div class="tile-label">Copropriétés en zone inondable</div><div class="tile-value">37</div>
+        <div class="tile-sub muted">une sur douze dans le territoire étudié (465)</div></div>
+      <div class="tile"><div class="tile-label">Lots concernés</div><div class="tile-value">1 103</div>
+        <div class="tile-sub muted">presque tous à Fort-de-France (35 copropriétés)</div></div>
+      <div class="tile"><div class="tile-label">Sans syndic connu</div><div class="tile-value">20</div>
+        <div class="tile-sub muted">plus de la moitié en zone inondable</div></div>
+      <div class="tile"><div class="tile-label">Sans syndic connu, sur l'île</div><div class="tile-value">54 %</div>
+        <div class="tile-sub muted">contre 40 % à La Réunion</div></div>
+    </div>
+    <a class="carte-sig" href="/static/sig/martinique.pdf"><img src="/static/sig/martinique.png?v={{ v }}" loading="lazy" width="1520" height="1075"
+      alt="Carte de la Martinique : 1 104 copropriétés en points colorés selon leur syndic, zones inondables en bleu, encart sur Fort-de-France et Le Lamentin"></a>
+  </section>
+
+  <section class="card space-y-4" aria-labelledby="titre-lire">
+    <h2 id="titre-lire" class="font-semibold">Comparer les deux îles sans se tromper</h2>
+    <p class="comparer">Les zones inondables ne sont cartographiées que dans les « territoires à risque important d'inondation », tracés en
+      pointillés. À La Réunion, ils couvrent plusieurs villes et la moitié des copropriétés ; en Martinique, une seule agglomération,
+      Fort-de-France et Le Lamentin. Une copropriété hors de ces périmètres n'est donc pas « hors zone inondable », elle est « hors zone
+      étudiée », et la part en zone inondable ne se compare pas d'une île à l'autre. Ce qui se compare, c'est la part sans syndic
+      connu, qui ne dépend pas de la carte du risque. Autre limite : un point est l'adresse de la copropriété, pas l'emprise de ses
+      bâtiments.</p>
+  </section>
+
+  <h2 class="theme" id="pluie"><small>Raster · interpolation et relief</small>La pluie</h2>
+  <p class="lecture">La pluie annuelle moyenne sur la normale 1991-2020, calculée station par station sur les années complètes, puis
+    interpolée sur toute l'île (inverse de la distance), avec les isohyètes tous les 1 000 mm et le relief en ombrage. Les deux îles
+    ont les mêmes classes de couleur : elles se comparent d'un coup d'œil.</p>
+  {% for cle, ile, sec, arrose, rapport, lieu_sec, lieu_arrose, nb in [
+       ("reunion", "La Réunion", "481", "10 601", "22", "Kélonia, Saint-Leu (côte ouest)", "hauts de Sainte-Rose (820 m)", 105),
+       ("martinique", "Martinique", "1 104", "4 683", "4", "Trinité-Caravel (côte atlantique)", "Morne-Rouge (350 m)", 58)] %}
+  <section class="card space-y-4" aria-label="La pluie, {{ ile }}">
+    <div class="ile-titre"><h2>{{ ile }}</h2>
+      <div class="liens"><a class="btn-sm" href="/static/sig/{{ cle }}-pluie.pdf">Carte en PDF (A4)</a></div></div>
+    <div class="chiffres">
+      <div class="tile"><div class="tile-label">Le moins arrosé</div><div class="tile-value">{{ sec }} mm</div>
+        <div class="tile-sub muted">par an, à {{ lieu_sec }}</div></div>
+      <div class="tile"><div class="tile-label">Le plus arrosé</div><div class="tile-value">{{ arrose }} mm</div>
+        <div class="tile-sub muted">par an, {{ lieu_arrose }}</div></div>
+      <div class="tile"><div class="tile-label">Écart</div><div class="tile-value">× {{ rapport }}</div>
+        <div class="tile-sub muted">d'un bout de l'île à l'autre</div></div>
+      <div class="tile"><div class="tile-label">Stations retenues</div><div class="tile-value">{{ nb }}</div>
+        <div class="tile-sub muted">au moins 10 années complètes sur 1991-2020</div></div>
+    </div>
+    <a class="carte-sig" href="/static/sig/{{ cle }}-pluie.pdf"><img src="/static/sig/{{ cle }}-pluie.png?v={{ v }}" loading="lazy" width="1520" height="1075"
+      alt="Carte de la pluie annuelle moyenne, {{ ile }} : dégradé de bleus, isohyètes et stations Météo-France sur le relief en ombrage"></a>
+  </section>
+  {% endfor %}
+
+  <h2 class="theme" id="electricite"><small>Cartographie thématique · OpenStreetMap</small>Centrales électriques et réseau 63 kV</h2>
+  <p class="lecture">Les centrales par filière, avec des cercles dont la surface suit la puissance installée, les lignes et les postes
+    sources du réseau 63 kV, sur le relief teinté selon l'altitude. Elle se lit avec la carte de la pluie : à La Réunion, l'hydraulique
+    est exactement là où il pleut le plus.</p>
+  {% for cle, ile, t1, v1, s1, t2, v2, s2 in [
+       ("reunion", "La Réunion", "Thermique au bioliquide", "332 MW", "Le Port et Saint-Pierre", "Hydraulique", "136 MW", "à l'est, sous la pluie"),
+       ("martinique", "Martinique", "Thermique au fioul", "76 %", "de la puissance recensée (381 MW sur 502)", "Hydraulique", "0 MW", "pas de grandes rivières")] %}
+  <section class="card space-y-4" aria-label="L'électricité, {{ ile }}">
+    <div class="ile-titre"><h2>{{ ile }}</h2>
+      <div class="liens"><a class="btn-sm" href="/static/sig/{{ cle }}-electricite.pdf">Carte en PDF (A4)</a></div></div>
+    <div class="chiffres">
+      <div class="tile"><div class="tile-label">{{ t1 }}</div><div class="tile-value">{{ v1 }}</div><div class="tile-sub muted">{{ s1 }}</div></div>
+      <div class="tile"><div class="tile-label">{{ t2 }}</div><div class="tile-value">{{ v2 }}</div><div class="tile-sub muted">{{ s2 }}</div></div>
+      {% if cle == "reunion" %}
+      <div class="tile"><div class="tile-label">Biomasse</div><div class="tile-value">210 MW</div><div class="tile-sub muted">bagasse et bois, au Gol et à Bois-Rouge</div></div>
+      <div class="tile"><div class="tile-label">Postes sources 63 kV</div><div class="tile-value">27</div><div class="tile-sub muted">selon OpenStreetMap</div></div>
+      {% else %}
+      <div class="tile"><div class="tile-label">Biomasse</div><div class="tile-value">76 MW</div><div class="tile-sub muted">centrale du Galion, à Trinité</div></div>
+      <div class="tile"><div class="tile-label">Postes sources 63 kV</div><div class="tile-value">13</div><div class="tile-sub muted">selon OpenStreetMap</div></div>
+      {% endif %}
+    </div>
+    <a class="carte-sig" href="/static/sig/{{ cle }}-electricite.pdf"><img src="/static/sig/{{ cle }}-electricite.png?v={{ v }}" loading="lazy" width="1520" height="1075"
+      alt="Carte des centrales électriques et du réseau 63 kV, {{ ile }}, sur le relief teinté selon l'altitude"></a>
+  </section>
+  {% endfor %}
+  <p class="comparer">Les puissances sont celles déclarées dans OpenStreetMap, qui ne recense pas les toitures solaires : elles ne
+    remplacent pas les bilans d'EDF, analysés sur les pages <a href="/energie">Électricité de La Réunion</a> et
+    <a href="/martinique/electricite">Électricité de la Martinique</a>.</p>
+
+  <section class="space-y-4" aria-labelledby="titre-methode">
+    <h2 id="titre-methode" class="font-semibold">Comment les cartes sont faites</h2>
+    <div class="etapes">
+      <div class="card"><h3>Données</h3>
+        <ul>
+          <li>copropriétés lues par l'API tabulaire de data.gouv, sans télécharger le fichier national de 450 Mo ;</li>
+          <li>zones inondables téléchargées en WFS sur Géorisques, page par page : le service s'arrête à 500 entités, et la couche de crue
+            de la Martinique en compte 1 972 ;</li>
+          <li>noms de communes saisis à la main remplacés par les noms officiels, retrouvés par le code commune ;</li>
+          <li>pluie normale 1991-2020 calculée sur les seules années complètes ; relief Copernicus à 30 m, en dalles assemblées.</li>
+        </ul></div>
+      <div class="card"><h3>Traitement dans QGIS</h3>
+        <ul>
+          <li>géométries réparées puis regroupées ;</li>
+          <li>reprojection dans le système officiel de chaque île : RGR92 / UTM 40S à La Réunion, RGAF09 / UTM 20N en Martinique ;</li>
+          <li>couches rangées dans un GeoPackage ;</li>
+          <li>croisement par sélection par localisation, l'équivalent de <code class="inline">ST_Intersects</code> en SQL spatial ;</li>
+          <li>interpolation de la pluie (IDW), isohyètes, ombrage du relief en mode multiplier.</li>
+        </ul></div>
+      <div class="card"><h3>Restitution</h3>
+        <ul>
+          <li>style catégorisé, taille des points en racine carrée du nombre de lots, pour que la surface reste proportionnelle ;</li>
+          <li>couleurs lisibles par les daltoniens ;</li>
+          <li>mise en page A4 avec encart, légende, échelle et sources ;</li>
+          <li>tout le travail rejoué en une commande par un script PyQGIS.</li>
+        </ul></div>
+    </div>
+  </section>
+</main>
+{% include "partials/pied.html" %}
+</body>
+</html>

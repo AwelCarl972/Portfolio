@@ -223,6 +223,40 @@ Import des sources (une fois) :
 python -m app.infrastructure.projets.importer --lewagon <dossier ProjetFinal> --trading <dossier Trading>
 ```
 
+## 8. SIG avec QGIS : copropriétés, pluie, électricité (`/sig`, `qgis/`)
+
+Trois cartes pour chacune des deux îles, faites dans QGIS et rejouables en PyQGIS, avec un tutoriel pas à pas.
+
+![Pluie à La Réunion](qgis/export/reunion/carte-pluie.png)
+
+- **Pluie** (raster) : normale 1991-2020 de 105 stations Météo-France à La Réunion et 58 en Martinique, interpolée
+  (IDW), isohyètes, relief Copernicus en ombrage. De **481 à 10 601 mm** par an à La Réunion (×22), de **1 104 à
+  4 683 mm** en Martinique (×4).
+- **Centrales et réseau 63 kV** (OpenStreetMap) sur relief teinté, cercles proportionnels à la puissance :
+  l'hydraulique réunionnaise est là où il pleut ; en Martinique, deux centrales au fioul portent **76 %** de la
+  puissance recensée.
+
+### Copropriétés et zones inondables
+
+![Copropriétés et zones inondables à La Réunion](qgis/export/reunion/carte-coproprietes-inondation.png)
+
+Le registre des copropriétés croisé avec les zones inondables de la Directive inondation (Géorisques, en WFS), dans
+QGIS, pour deux îles.
+
+- **La Réunion** (RGR92 / UTM 40S) : **191 copropriétés (11 057 lots) ont leur adresse en zone inondable**, une sur
+  six dans les territoires étudiés, et **74 n'ont aucun syndic connu** au registre. Saint-Paul en compte le plus (79).
+- **Martinique** (RGAF09 / UTM 20N) : un seul territoire étudié, Fort-de-France et Le Lamentin. **37 copropriétés
+  (1 103 lots) en zone inondable**, dont **20 sans syndic connu**. Sur l'île, 54 % des copropriétés n'ont pas de
+  syndic connu, contre 40 % à La Réunion. [Voir la carte](qgis/export/martinique/carte-coproprietes-inondation.png).
+
+- Un projet QGIS par île, couches reprojetées dans un GeoPackage, export PNG et PDF.
+- Le même travail en PyQGIS (`construire_carte.py reunion` ou `martinique`) : réparation des géométries,
+  reprojection, sélection par localisation, style catégorisé avec taille proportionnelle aux lots, mise en page avec
+  encart. Les couches de plus de 500 entités sont téléchargées page par page (limite du service WFS).
+- Un tutoriel pas à pas dans [`qgis/README.md`](qgis/README.md), avec l'équivalent SQL spatial (`ST_Intersects`).
+- Limite affichée sur la carte : les zones ne sont cartographiées que dans les territoires étudiés, et un point
+  représente l'adresse de la copropriété, pas l'emprise de ses bâtiments.
+
 ## Architecture (Clean Architecture, sans sur-abstraction)
 
 ```
