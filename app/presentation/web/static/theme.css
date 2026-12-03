@@ -114,17 +114,17 @@ header.site { position: sticky; top: 0; z-index: 900; background: color-mix(in s
 .sous-nav a:focus-visible { outline: 2px solid #c8f03c; outline-offset: 2px; }
 /* Groupes de réalisations : La Réunion, Martinique, outils. Chaque groupe porte son nom au-dessus de ses boutons,
    et la Martinique a sa propre teinte (corail) pour ne pas se fondre dans les pages de La Réunion. */
-.sous-nav { gap: 18px; align-items: flex-end; }
-.sous-groupe { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; position: relative; padding-top: 18px; }
-.sous-groupe + .sous-groupe { padding-left: 18px; border-left: 1px solid rgba(255,255,255,.14); }
+/* Quatre groupes ne tiennent pas sur une ligne : le menu passe à la ligne plutôt que de défiler (le défilement
+   caché coupait le dernier bouton). Pas de trait entre les groupes : il pendrait en début de ligne. */
+.sous-nav { flex-wrap: wrap; overflow-x: visible; gap: 14px 28px; align-items: flex-end; }
+.sous-groupe { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; position: relative; padding-top: 18px; }
 .sous-groupe-nom { position: absolute; top: 0; left: 0; font: 600 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase;
   color: rgba(255,255,255,.55); white-space: nowrap; }
-.sous-groupe + .sous-groupe .sous-groupe-nom { left: 18px; }
 .sous-groupe-martinique .sous-groupe-nom { color: #ff8a65; }
 .sous-groupe-martinique a { border-color: rgba(255,138,101,.45); }
 .sous-groupe-martinique a:hover { border-color: #ff8a65; background: rgba(255,138,101,.1); }
 .sous-groupe-martinique a[aria-current] { background: #ff8a65; border-color: #ff8a65; color: #111317; }
-@media (max-width: 720px) { .bandeau-in { padding: 22px 14px 14px; } .sous-nav { margin-right: -14px; padding-right: 14px; } }
+@media (max-width: 720px) { .bandeau-in { padding: 22px 14px 14px; } }
 
 /* ---- Bouton de contact flottant ------------------------------------------------------------------------------ */
 .contact-flottant { position: fixed; right: 20px; bottom: 20px; z-index: 1000; display: none; align-items: center; gap: 8px;
@@ -161,7 +161,8 @@ select { background: var(--surface-1); border: 1px solid var(--border); border-r
 .muted { color: var(--text-secondary); }
 
 /* Onglets : une barre qui reste collée sous l'en-tête pendant le défilement */
-.tabs { display: flex; gap: 4px; padding: 5px; overflow-x: auto; scrollbar-width: thin; position: sticky; top: 62px; z-index: 50;
+/* Les onglets passent à la ligne : en défilement horizontal, les derniers sortaient de l'écran sans que rien ne le dise. */
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 5px; position: sticky; top: 62px; z-index: 50;
   background: color-mix(in srgb, var(--page) 88%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--ombre); }
 .tab { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; font-size: 14.5px; font-weight: 500; color: var(--text-secondary);
@@ -184,7 +185,11 @@ select { background: var(--surface-1); border: 1px solid var(--border); border-r
 .tab-suivant:hover span:last-child { transform: translateX(3px); }
 .tab-suivant:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 720px) {
-  .tabs { top: 56px; }
+  /* Sur téléphone, les onglets tiennent sur deux ou trois lignes : collés en haut, ils mangeraient l'écran.
+     Le bouton « suivant » en bas de chaque partie prend le relais. */
+  .tabs { position: static; display: grid; grid-template-columns: 1fr 1fr; }   /* deux colonnes : la barre reste compacte */
+  .tab { padding: 7px 9px; font-size: 13.5px; gap: 6px; white-space: normal; line-height: 1.25; text-align: left; }
+  .btn-sm { padding: 6px 12px; font-size: 13px; }     /* boutons Tableau / SQL : à la taille d'un doigt */
   .tab-suivant { flex-wrap: wrap; gap: 4px 10px; } .tab-suivant span:first-child { width: 100%; }
 }
 
@@ -246,7 +251,8 @@ a:hover .fleche { transform: translateX(4px); }
 .pied nav { display: flex; flex-direction: column; gap: 8px; }
 .pied nav a:hover { color: #c8f03c; }
 .pied a:focus-visible { outline: 2px solid #c8f03c; outline-offset: 2px; }
-@media (max-width: 720px) { .pied-in { grid-template-columns: 1fr; padding: 28px 16px 84px; gap: 20px; } }
+@media (max-width: 720px) { .pied-in { grid-template-columns: 1fr; padding: 28px 16px 84px; gap: 20px; }
+  .pied nav { gap: 0; } .pied nav a { padding: 6px 0; } }
 /* L'accueil se termine déjà sur un bandeau sombre : le pied s'y colle */
 .appel + .pied, main:has(> .appel:last-child) + .pied { margin-top: 0; border-top: 1px solid rgba(255,255,255,.07); }
 

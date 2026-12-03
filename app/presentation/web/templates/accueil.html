@@ -42,9 +42,11 @@
     .terminal-res b { display: block; font-family: var(--titre); font-size: clamp(44px, 5vw, 60px); line-height: 1; color: #fff; letter-spacing: -.03em; }
     .terminal-res small { display: block; margin-top: 8px; font-size: 13px; color: #9aa0a8; }
     .terminal-res a { color: #c8f03c; font-size: 12.5px; display: inline-block; margin-top: 10px; }
-    .terminal-points { display: flex; gap: 6px; margin-top: 14px; }
-    .terminal-points button { width: 22px; height: 4px; border-radius: 4px; background: #2a2e35; transition: background .2s; }
-    .terminal-points button[aria-pressed="true"] { background: #c8f03c; }
+    .terminal-points { display: flex; gap: 2px; margin-top: 4px; }
+    /* le trait fait 4 px de haut, mais la zone cliquable 24 px : assez pour un doigt */
+    .terminal-points button { width: 30px; height: 24px; padding: 10px 4px; background: none; }
+    .terminal-points button::before { content: ""; display: block; height: 4px; border-radius: 4px; background: #2a2e35; transition: background .2s; }
+    .terminal-points button[aria-pressed="true"]::before { background: #c8f03c; }
     .terminal-points button:focus-visible { outline: 2px solid #c8f03c; outline-offset: 3px; }
     .terminal-legende { font-size: 11.5px; color: #6f7680; margin-top: 10px; font-family: var(--mono); }
 
@@ -53,7 +55,7 @@
     .outils .conteneur { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; padding-top: 16px; padding-bottom: 16px; font: 500 13px var(--mono); color: var(--text-secondary); }
     .outils b { color: var(--text-primary); font-weight: 600; }
 
-    section.bloc { padding: 72px 0 0; }
+    section.bloc { padding-top: 72px; }  /* le haut seulement : les côtés viennent de .conteneur */
     .bloc-tete { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 40px; margin-bottom: 28px; }
     .bloc-tete h2 { font-size: clamp(28px, 3.6vw, 44px); line-height: 1.05; font-weight: 700; letter-spacing: -.03em; max-width: 16em; margin-top: 8px; }
     .bloc-tete p { max-width: 28em; color: var(--text-secondary); font-size: 15.5px; }
