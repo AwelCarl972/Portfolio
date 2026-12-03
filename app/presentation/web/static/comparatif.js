@@ -168,6 +168,22 @@
     x => x.ile === "La Réunion" ? `${x.zone} (Réunion)` : x.zone);
   const rendement_communes = () => rendement("rendement_communes", P.cp_loyers_communes.slice(0, 20), x => x.nom);
 
+  /* ---------------- Électricité ---------------- */
+  function electricite() {
+    if (!P.en_iles_part) return;
+    const ans = [...new Set(P.en_iles_part.map(r => r.annee))];
+    dessiner("electricite", {
+      ...base(),
+      tooltip: { ...base().tooltip, trigger: "axis", formatter: (ps) => `<b>${ps[0].axisValue}</b><br>` + ps.map(p => `${p.marker}${p.seriesName} : ${fmt(p.value, 1)} %`).join("<br>") },
+      xAxis: axe({ type: "category", data: ans, boundaryGap: false }),
+      yAxis: axe({ type: "value", max: 100, axisLabel: pct }),
+      series: ILES.map(ile => ({ name: ile, type: "line", color: COULEUR[ile](), symbolSize: 7, lineStyle: { width: 3 },
+        data: ans.map(a => P.en_iles_part.find(r => r.ile === ile && r.annee === a)?.part_enr ?? null),
+        endLabel: { show: true, formatter: p => fmt(p.value, 0) + " %", color: css("--text-secondary"), fontSize: 11 } })),
+      grid: { ...base().grid, right: 48 },
+    });
+  }
+
   /* ---------------- Commande publique ---------------- */
   const concurrence = () => groupes("concurrence", P.tranches,
     (ile, t) => P.cp_concurrence.find(r => r.ile === ile && r.tranche === t)?.une_offre_pct ?? null, " %",
@@ -186,7 +202,7 @@
     (ile, f) => P.cp_familles.find(r => r.ile === ile && r.libelle === f)?.part_montant_pct ?? 0, " %",
     { etiquettes: !mobile(), etiquette: v => v.replace(", ", ",\n") });
 
-  const RENDU = { annees, zones, communes, taille, loyers, rendement_zones, rendement_communes, concurrence, acheteurs, familles };
+  const RENDU = { annees, zones, communes, taille, loyers, rendement_zones, rendement_communes, electricite, concurrence, acheteurs, familles };
   const toutDessiner = () => Object.values(RENDU).forEach(f => f());
 
   /* ---------------- Onglets (l'adresse garde l'onglet : /reunion-martinique#commande) ---------------- */

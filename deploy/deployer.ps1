@@ -6,8 +6,9 @@
 param(
   [string[]]$Fichiers = @("decp_arrete2019", "decp_arrete2022", "sirene_decp",
                           "dvf_972", "dvf_974", "communes_972", "communes_974", "loyers_iles",
-                          "decp_arrete2019_972", "decp_arrete2022_972", "sirene_decp_972"),
-  [string[]]$Pages = @("/btp", "/martinique", "/reunion-martinique", "/observatoire")
+                          "decp_arrete2019_972", "decp_arrete2022_972", "sirene_decp_972",
+                          "edf_horaire_972", "edf_annuel_972", "edf_co2_972", "edf_conso_972"),
+  [string[]]$Pages = @("/", "/portfolio", "/energie", "/btp", "/martinique", "/martinique/electricite", "/reunion-martinique", "/observatoire", "/cv")
 )
 # Pas "Stop" : sous PowerShell 5.1, dès que la sortie est redirigée, ce que ssh écrit sur stderr (« Connection closed »)
 # devient une erreur qui arrête le script. Chaque commande externe est vérifiée par son code de sortie ($LASTEXITCODE).

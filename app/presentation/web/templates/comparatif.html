@@ -2,8 +2,8 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/static/favicon.svg"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>La Réunion et la Martinique comparées — immobilier et marchés publics de travaux</title>
-  <meta name="description" content="Les deux îles calculées avec exactement les mêmes règles : prix de l'immobilier, commune par commune, et commande publique de travaux. Données ouvertes DVF, DECP et SIRENE analysées en SQL.">
+  <title>La Réunion et la Martinique comparées — immobilier, loyers, électricité et marchés publics</title>
+  <meta name="description" content="Les deux îles calculées avec exactement les mêmes règles : prix de l'immobilier et loyers, électricité, commande publique de travaux. Données ouvertes DVF, ANIL, EDF, DECP et SIRENE analysées en SQL.">
   <script defer src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
   <link rel="stylesheet" media="(prefers-color-scheme: light)" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/github.min.css">
   <link rel="stylesheet" media="(prefers-color-scheme: dark)" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/github-dark.min.css">
@@ -36,7 +36,7 @@
   <link rel="stylesheet" href="/static/tailwind.css?v={{ v }}"><!-- après les styles de la page, comme le faisait le script Tailwind -->
 </head>
 <body class="viz-root">
-{% set rubrique = "realisations" %}{% set projet = "comparatif" %}{% set titre = "La Réunion – Martinique" %}{% set accroche = "Deux îles, les mêmes données, les mêmes règles : ce qui les rapproche et ce qui les sépare" %}{% set sources = "Ventes immobilières (DVF) · commande publique de travaux (DECP) · SIRENE · populations légales → une seule chaîne SQL pour les deux îles → ECharts" %}
+{% set rubrique = "realisations" %}{% set projet = "comparatif" %}{% set titre = "La Réunion – Martinique" %}{% set accroche = "Deux îles, les mêmes données, les mêmes règles : ce qui les rapproche et ce qui les sépare" %}{% set sources = "Ventes immobilières (DVF) · loyers (ANIL) · électricité (EDF) · commande publique de travaux (DECP) · SIRENE · populations légales → une seule chaîne SQL pour les deux îles → ECharts" %}
 {% include "partials/entete.html" %}
 
 <main id="contenu" class="max-w-7xl mx-auto px-3 py-4 sm:p-6 space-y-5">
@@ -68,6 +68,7 @@
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" data-tab="immobilier" aria-selected="true">Immobilier</button>
     <button class="tab" role="tab" data-tab="louer" aria-selected="false">Louer</button>
+    {% if page.electricite %}<button class="tab" role="tab" data-tab="electricite" aria-selected="false">Électricité</button>{% endif %}
     <button class="tab" role="tab" data-tab="commande" aria-selected="false">Commande publique de travaux</button>
     <button class="tab" role="tab" data-tab="methode" aria-selected="false">Méthode & SQL</button>
   </nav>
@@ -164,6 +165,35 @@
       propriétaire, ni de la taxe foncière, ni des mois sans locataire. La carte de la <a href="/martinique">page Martinique</a> et celle de
       l'<a href="/observatoire#immobilier">observatoire</a> donnent le détail commune par commune.</p>
   </section>
+
+  <!-- ============ Électricité ============ -->
+  {% if page.electricite %}
+  {% set el = page.electricite %}
+  <section role="tabpanel" id="tab-electricite" class="space-y-4" hidden>
+    <p class="lecture">C'est l'écart le plus spectaculaire entre les deux îles. Aucune des deux ne peut importer d'électricité, et toutes deux
+      partaient d'un mix fossile. En {{ el[MQ].annee }}, La Réunion produit <b>{{ p(el[RE].part_enr, 0) }} %</b> de son électricité à partir
+      d'énergies renouvelables, après avoir converti ses centrales au charbon et au fioul à la biomasse en trois ans. La Martinique en est à
+      <b>{{ p(el[MQ].part_enr, 0) }} %</b> et brûle encore du fioul pour {{ p(el[MQ].fossile_pct, 0) }} % de sa production : chaque kWh y émet
+      {{ n(el[MQ].g_co2_kwh) }} g de CO₂, contre {{ n(el[RE].g_co2_kwh) }} à La Réunion. Les foyers, eux, consomment presque autant d'une île à
+      l'autre.</p>
+    <div class="duels">
+      {{ duel("Part renouvelable de la production (" ~ el[MQ].annee ~ ")", p(el[MQ].part_enr), p(el[RE].part_enr), " %") }}
+      {{ duel("Part fossile (fioul, charbon)", p(el[MQ].fossile_pct), p(el[RE].fossile_pct), " %") }}
+      {{ duel("CO₂ émis par kWh produit", n(el[MQ].g_co2_kwh), n(el[RE].g_co2_kwh), " g", n(el[MQ].co2_kt) ~ " et " ~ n(el[RE].co2_kt) ~ " milliers de tonnes par an") }}
+      {{ duel("Coût moyen de production (" ~ el[MQ].cout_annee ~ ")", n(el[MQ].cout_eur_mwh), n(el[RE].cout_eur_mwh), " €/MWh", "seule année publiée par EDF") }}
+      {{ duel("Pointe de l'année", n(el[MQ].pointe_mw), n(el[RE].pointe_mw), " MW", "pour " ~ n(el[MQ].moyenne_mw) ~ " et " ~ n(el[RE].moyenne_mw) ~ " MW en moyenne") }}
+      {{ duel("Électricité consommée par un foyer", n(el[MQ].kwh_par_foyer), n(el[RE].kwh_par_foyer), " kWh/an") }}
+    </div>
+    <div class="card" data-chart="electricite" data-sql="en_iles_part">
+      <h3>La Réunion a basculé, la Martinique attend</h3>
+      <p class="sub">Part renouvelable de la production d'électricité, bilans annuels validés d'EDF</p>
+      <div class="chart"></div>
+    </div>
+    <p class="sub">Le détail de chaque île, heure par heure et commune par commune : <a href="/energie">électricité de La Réunion</a> et
+      <a href="/martinique/electricite">électricité de la Martinique</a>. Les deux pages et cet onglet lisent les mêmes tables, avec les mêmes
+      requêtes.</p>
+  </section>
+  {% endif %}
 
   <!-- ============ Commande publique ============ -->
   <section role="tabpanel" id="tab-commande" class="space-y-4" hidden>

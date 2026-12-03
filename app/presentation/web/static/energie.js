@@ -1,4 +1,4 @@
-/* Page Électricité de La Réunion — rendu uniquement : les chiffres viennent des requêtes SQL (energie_queries.sql). */
+/* Pages Électricité de La Réunion et de la Martinique — rendu uniquement : les chiffres viennent des requêtes SQL (energie_queries.sql). */
 (() => {
   const el = document.getElementById("page-data");
   if (!el) return;
@@ -128,8 +128,9 @@
       xAxis: axe({ type: "category", data: r.map(x => x.h), boundaryGap: false, axisLabel: { color: css("--muted"), fontSize: 11, formatter: "{value} h", interval: 2 } }),
       yAxis: axe({ type: "value", name: "MW", min: 200 }),
       series: [
-        { name: "Été austral (déc.-mars)", type: "line", data: r.map(x => x.ete_mw), color: css("--s2"), symbolSize: 4, lineStyle: { width: 3 } },
-        { name: "Hiver austral (juin-sept.)", type: "line", data: r.map(x => x.hiver_mw), color: css("--s1"), symbolSize: 4, lineStyle: { width: 3 } },
+        // saison chaude et saison fraîche de l'île : libellés tirés du domaine (été austral à La Réunion, hivernage en Martinique)
+        { name: P.saisons[0], type: "line", data: r.map(x => x.chaude_mw), color: css("--s2"), symbolSize: 4, lineStyle: { width: 3 } },
+        { name: P.saisons[1], type: "line", data: r.map(x => x.fraiche_mw), color: css("--s1"), symbolSize: 4, lineStyle: { width: 3 } },
       ],
     });
   }
@@ -157,8 +158,9 @@
   const toutDessiner = () => Object.values(RENDU).forEach(f => f());
 
   /* ---------------- Onglets (l'adresse garde l'onglet : /energie#conso) ---------------- */
+  const PREMIER = document.querySelector(".tab")?.dataset.tab;  // « bascule » à La Réunion, « mix » en Martinique
   function onglet(nom) {
-    if (!document.getElementById("tab-" + nom)) nom = "bascule";
+    if (!document.getElementById("tab-" + nom)) nom = PREMIER;
     document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.tab === nom));
     document.querySelectorAll("[role=tabpanel]").forEach(p => p.hidden = p.id !== "tab-" + nom);
     history.replaceState(null, "", "#" + nom);
@@ -167,7 +169,7 @@
   }
   document.querySelectorAll(".tab").forEach(t => t.onclick = () => onglet(t.dataset.tab));
   addEventListener("hashchange", () => onglet(location.hash.slice(1)));
-  onglet(location.hash.slice(1) || "bascule");
+  onglet(location.hash.slice(1) || PREMIER);
   if (document.readyState === "complete") toutDessiner(); else addEventListener("load", toutDessiner);
   hljs.highlightAll();
   addEventListener("resize", () => Object.values(charts).forEach(c => c.resize()));

@@ -131,3 +131,14 @@ def test_comparison_page(repo):
     taux = [r["rendement_pct"] for r in page["cp_loyers_communes"]]
     assert taux == sorted(taux, reverse=True)
     assert all(q in page["sql"] for q in ["il_vente", "il_loyer", "cp_immo", "cp_commande", "cp_rendement"])
+
+
+def test_comparison_page_shows_electricity_when_loaded(repo):
+    from app.infrastructure.sql.energie_repository import FICHIERS as EDF, DuckEnergieRepository
+    assert ComparatifShowcase(repo).page()["electricite"] is None  # sans les données d'EDF, l'onglet disparaît
+    if not all((RAW / f"{f}.csv").exists() for f in EDF):
+        pytest.skip("données EDF absentes")
+    energie = DuckEnergieRepository(repo.db, RAW)
+    assert energie.load()
+    page = ComparatifShowcase(repo, energie).page()
+    assert set(page["electricite"]) == {n for n, _ in ILES} and "en_iles_part" in page["sql"]

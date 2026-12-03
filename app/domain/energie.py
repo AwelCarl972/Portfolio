@@ -1,4 +1,5 @@
-"""Électricité de La Réunion : les filières telles qu'EDF les publie, et ce qui compte comme renouvelable."""
+"""Électricité de La Réunion et de la Martinique : les filières telles qu'EDF les publie, ce qui compte comme renouvelable,
+et ce qui diffère d'une île à l'autre (libellés horaires, saisons)."""
 
 # (colonne du bilan annuel EDF, libellé, renouvelable ?) — ordre d'empilement des graphiques : le fossile en bas
 FILIERES: list[tuple[str, str, bool]] = [
@@ -11,7 +12,9 @@ FILIERES: list[tuple[str, str, bool]] = [
     ("eolien", "Éolien", True),
 ]
 
-# Pas horaire : EDF regroupe autrement, et la frontière fossile / renouvelable y bouge en 2024 (voir les limites de la page)
+# Pas horaire : EDF regroupe autrement, et la frontière fossile / renouvelable y bouge en 2024 à La Réunion (voir les
+# limites de la page). Les colonnes sont les mêmes sur les deux îles, mais pas ce qu'elles contiennent : en Martinique,
+# « bioénergies » est surtout la centrale biomasse du Galion, et il n'y a ni bagasse/charbon ni grande hydraulique.
 FILIERES_HORAIRES: list[tuple[str, str]] = [
     ("thermique_mw", "Thermique (fioul puis biomasse liquide)"),
     ("bagasse_charbon_mw", "Bagasse / charbon"),
@@ -20,6 +23,21 @@ FILIERES_HORAIRES: list[tuple[str, str]] = [
     ("eolien_mw", "Éolien"),
     ("bioenergies_mw", "Biogaz"),
 ]
+FILIERES_HORAIRES_ILE: dict[str, list[tuple[str, str]]] = {
+    "La Réunion": FILIERES_HORAIRES,
+    "Martinique": [
+        ("thermique_mw", "Thermique (fioul)"),
+        ("bioenergies_mw", "Biomasse (bois, bagasse)"),
+        ("photovoltaique_mw", "Solaire"),
+        ("eolien_mw", "Éolien"),
+    ],
+}
+
+# Saison chaude et saison fraîche de chaque île, pour comparer l'appel de puissance (mois inclus)
+SAISONS_ILE: dict[str, dict[str, tuple[str, tuple[int, ...]]]] = {
+    "La Réunion": {"chaude": ("Été austral (déc.-mars)", (12, 1, 2, 3)), "fraiche": ("Hiver austral (juin-sept.)", (6, 7, 8, 9))},
+    "Martinique": {"chaude": ("Hivernage (juin-oct.)", (6, 7, 8, 9, 10)), "fraiche": ("Carême (janv.-mars)", (1, 2, 3))},
+}
 
 # EDF écrit les communes en capitales sans accents (« L ETANG SALE ») : on joint par code INSEE
 COMMUNES: dict[str, str] = {
@@ -32,8 +50,6 @@ COMMUNES: dict[str, str] = {
 }
 HAUTS = {"97424", "97421", "97406"}  # Cilaos, Salazie, La Plaine-des-Palmistes : bourgs en altitude, climat frais
 
-# Saisons australes : l'été (chaud et humide, climatisation) n'est pas l'hiver de la métropole
-SAISONS = {"Été austral (déc.-mars)": (12, 1, 2, 3), "Hiver austral (juin-sept.)": (6, 7, 8, 9)}
 
 
 def renouvelable(colonne: str) -> bool:

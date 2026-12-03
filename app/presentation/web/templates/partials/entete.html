@@ -3,8 +3,8 @@
       rubrique  : "services" | "realisations" | "parcours"
       projet    : identifiant de la réalisation affichée (pages d'analyse), sinon absent
       titre, accroche, sources : le bandeau de titre (absent sur l'accueil et le portfolio, qui ont leur propre ouverture) -#}
-{#- Les réalisations, rangées par groupe : les analyses de La Réunion, celles de la Martinique (et la comparaison
-    des deux îles), puis les outils et applications. La numérotation court d'un groupe à l'autre. -#}
+{#- Les réalisations, rangées par groupe : les analyses de La Réunion, celles de la Martinique, la comparaison
+    des deux îles, puis les outils et applications. La numérotation court d'un groupe à l'autre. -#}
 {%- set groupes = [
   ("La Réunion", "reunion", [
     ("observatoire", "Observatoire", "/observatoire"),
@@ -13,6 +13,9 @@
   ]),
   ("Martinique", "martinique", [
     ("martinique", "Immobilier & BTP", "/martinique"),
+    ("electricite-martinique", "Électricité", "/martinique/electricite"),
+  ]),
+  ("Les deux îles", "deux-iles", [
     ("comparatif", "Réunion ↔ Martinique", "/reunion-martinique"),
   ]),
   ("Outils et applications", "outils", [

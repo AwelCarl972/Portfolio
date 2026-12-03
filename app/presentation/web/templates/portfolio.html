@@ -2,8 +2,8 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/static/favicon.svg"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Réalisations — Axel Claude, data analyst à La Réunion</title>
-  <meta name="description" content="Portfolio d'Axel Claude, data analyst certifié Le Wagon : SQL, Python, Rust, tableaux de bord et IA, sur des données publiques de La Réunion. Installation sur l'île dans les 30 jours suivant l'embauche.">
+  <title>Réalisations — Axel Claude, data analyst à La Réunion et en Martinique</title>
+  <meta name="description" content="Portfolio d'Axel Claude, data analyst certifié Le Wagon : SQL, Python, Rust, tableaux de bord et IA, sur des données publiques de La Réunion et de la Martinique. Installation sur l'une ou l'autre île dans les 30 jours suivant l'embauche.">
   <link rel="stylesheet" href="/static/theme.css?v={{ v }}">
   <style>
     .conteneur { max-width: 76rem; margin: 0 auto; padding: 0 24px; }
@@ -66,18 +66,19 @@
 </head>
 <body class="viz-root">
 {% set rubrique = "realisations" %}{% set titre = "Réalisations" %}
-{% set accroche = "Des analyses sur de vraies données publiques de La Réunion, une application en production et quatre sites en ligne. Je nettoie les données en SQL, je contrôle les chiffres, puis je les explique en clair, avec le code visible sous chaque graphique." %}
-{% set sources = "EDF · Insee · Météo-France · commande publique (DECP) · SIRENE · Sitadel · data.regionreunion.com" %}
+{% set accroche = "Des analyses sur de vraies données publiques de La Réunion et de la Martinique, une application en production et quatre sites en ligne. Je nettoie les données en SQL, je contrôle les chiffres, puis je les explique en clair, avec le code visible sous chaque graphique." %}
+{% set sources = "EDF · Insee · Météo-France · DVF · ANIL · commande publique (DECP) · SIRENE · Sitadel · data.regionreunion.com" %}
 {% include "partials/entete.html" %}
 
 <main id="contenu" class="conteneur">
   <section class="recrute">
     <div>
       <span class="dispo">disponible · CDI ou CDD</span>
-      <h2>Vous recrutez un data analyst à La Réunion ?</h2>
-      <p>Certifié concepteur développeur en IA et analyse big data (Le Wagon, RNCP niveau 6). Installation sur l'île
+      <h2>Vous recrutez un data analyst à La Réunion ou en Martinique ?</h2>
+      <p>Certifié concepteur développeur en IA et analyse big data (Le Wagon, RNCP niveau 6). Installation sur l'une ou l'autre île
         <b>dans les 30 jours qui suivent l'embauche</b>, le temps de réserver les billets et de déménager. J'ai vécu sept ans
-        en Martinique : la vie dans un département d'outre-mer, je la connais déjà.</p>
+        en Martinique, où j'ai conduit des chantiers : la vie et le travail en outre-mer, je les connais déjà. Mes analyses
+        passent les deux îles dans la même chaîne SQL.</p>
       <div class="actions">
         <a class="btn" href="/cv">Voir mon parcours <span class="fleche">→</span></a>
         <a class="btn-ghost" href="/static/cv/CV-Axel-Claude-Data-Analyst.pdf?v={{ v }}" download>CV en PDF</a>
@@ -135,12 +136,25 @@
       <div><div class="chiffre"><span class="surligne">×3</span></div><p class="chiffre-txt">entre le prix du mètre carré aux Anses-d'Arlet et au Prêcheur.</p></div>
       <span class="aller" aria-hidden="true">→</span>
     </a>
-    <a class="projet" href="/reunion-martinique">
+    <a class="projet" href="/martinique/electricite">
       <span class="num">05</span>
+      <div><span class="etiquette">Électricité de la Martinique · open data EDF</span>
+        <h3>Une île encore au fioul</h3>
+        <p>Les mêmes 52 608 heures de production qu'à La Réunion, passées dans les mêmes tables et les mêmes requêtes : seule la colonne « île » change. Mix, pointe de l'hivernage, consommation des 34 communes.</p>
+        <div class="pile"><span>SQL</span><span>DuckDB</span><span>ECharts</span></div></div>
+      <div><div class="chiffre"><span class="surligne">75 %</span></div><p class="chiffre-txt">de l'électricité produite au fioul en 2024, contre 6 % à La Réunion.</p></div>
+      <span class="aller" aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  <h2 class="groupe-projets groupe-deux-iles">Les deux îles</h2>
+  <div class="projets">
+    <a class="projet" href="/reunion-martinique">
+      <span class="num">06</span>
       <div><span class="etiquette">Réunion ↔ Martinique · une seule chaîne SQL pour deux îles</span>
         <h3>Deux îles, les mêmes règles</h3>
-        <p>Immobilier et marchés publics de travaux calculés exactement de la même façon des deux côtés : prix, trajectoires, concurrence et poids des acheteurs, commune contre commune.</p>
-        <div class="pile"><span>SQL</span><span>DuckDB</span><span>DVF</span><span>DECP</span></div></div>
+        <p>Immobilier, loyers, électricité et marchés publics de travaux calculés exactement de la même façon des deux côtés : prix, rendement locatif, mix électrique, concurrence et poids des acheteurs.</p>
+        <div class="pile"><span>SQL</span><span>DuckDB</span><span>DVF</span><span>ANIL</span><span>EDF</span><span>DECP</span></div></div>
       <div><div class="chiffre"><span class="surligne">31 %</span> / 16 %</div><p class="chiffre-txt">des marchés de travaux n'ont reçu qu'une seule offre, en Martinique et à La Réunion.</p></div>
       <span class="aller" aria-hidden="true">→</span>
     </a>
@@ -149,7 +163,7 @@
   <h2 class="groupe-projets groupe-outils">Outils et applications</h2>
   <div class="projets">
     <a class="projet" href="/parc">
-      <span class="num">06</span>
+      <span class="num">07</span>
       <div><span class="etiquette">Parc & IA · démo sur données simulées</span>
         <h3>L'IA sans fuite de données</h3>
         <p>Maintenance prédictive d'un parc d'engins, et des comptes rendus résumés par Claude après une anonymisation faite sur le serveur, par un programme en Rust.</p>
@@ -158,7 +172,7 @@
       <span class="aller" aria-hidden="true">→</span>
     </a>
     <a class="projet" href="/projets">
-      <span class="num">07</span>
+      <span class="num">08</span>
       <div><span class="etiquette">Applications · LoueTonEngin, Le Wagon, trading</span>
         <h3>Une application en production, et d'autres projets</h3>
         <p>LoueTonEngin, ma plateforme de location de matériel BTP. Mon projet final Le Wagon sur les bornes de recharge, et des stratégies de trading relues sans se fier au meilleur résultat.</p>
@@ -167,7 +181,7 @@
       <span class="aller" aria-hidden="true">→</span>
     </a>
     <a class="projet" href="/sites">
-      <span class="num">08</span>
+      <span class="num">09</span>
       <div><span class="etiquette">Sites web · en ligne et à essayer</span>
         <h3>Quatre sites, utilisables dans la page</h3>
         <p>LoueTonEngin, MonGrosEngin, le club Maromme Tir Sportif et le comité départemental de tir : conçus, développés et hébergés par mes soins. Chaque aperçu est le vrai site.</p>
@@ -181,7 +195,7 @@
     <div class="principe"><span class="ico">✓</span><h3>Des chiffres vérifiés</h3>
       <p>Je recalcule ce qui est publié et je compare : je confronte la production heure par heure au bilan annuel. Les écarts et les limites sont affichés, pas cachés.</p></div>
     <div class="principe"><span class="ico">⌂</span><h3>Le métier avant l'outil</h3>
-      <p>Fret maritime, climatisation de l'été austral, pluie et accidents sur les routes de l'île : une analyse utile commence par comprendre le terrain.</p></div>
+      <p>Fret maritime, fioul et climatisation, plafonds d'accords-cadres, pluie sur les routes : une analyse utile commence par comprendre le terrain de chaque île.</p></div>
     <div class="principe"><span class="ico">◐</span><h3>L'IA, proprement</h3>
       <p>J'utilise l'IA là où elle fait gagner du temps, sans y envoyer de données personnelles : c'est la condition pour qu'une entreprise ose s'en servir.</p></div>
   </section>

@@ -38,6 +38,7 @@ class Container:
     projets: ProjetsShowcase
     francophonie: FrancophonieShowcase
     energie: EnergieShowcase
+    energie_mq: EnergieShowcase
     btp: BtpShowcase
     martinique: MartiniqueShowcase
     comparatif: ComparatifShowcase
@@ -67,15 +68,15 @@ def container() -> Container:
     francophonie = DuckFrancophonieRepository(db, db_path.parent / "raw")
     francophonie.load()  # tables fr_* : recensements canadiens 1951-2021 (Statistique Canada)
     energie = DuckEnergieRepository(db, db_path.parent / "raw")
-    energie.load()  # tables en_* : électricité de La Réunion (open data EDF)
+    energie.load()  # tables en_* : électricité de La Réunion et de la Martinique (open data EDF)
     btp = DuckBtpRepository(db, db_path.parent / "raw")
     btp.load()  # tables bt_* : commande publique de travaux (DECP + SIRENE) et permis de construire
     iles = DuckIlesRepository(db, db_path.parent / "raw")
     iles.load()  # tables il_* : ventes et marchés de travaux des deux îles, mêmes règles (pages Martinique et comparatif)
     return Container(FleetOverview(repo), AnalyzeReport(repo, anonymizer, build_llm()), store,
                      TerritoryDashboard(territory), ProjetsShowcase(projets), FrancophonieShowcase(francophonie),
-                     EnergieShowcase(energie), BtpShowcase(btp),
-                     MartiniqueShowcase(iles), ComparatifShowcase(iles))
+                     EnergieShowcase(energie), EnergieShowcase(energie, "Martinique"), BtpShowcase(btp),
+                     MartiniqueShowcase(iles), ComparatifShowcase(iles, energie))
 
 
 def get_territory() -> TerritoryDashboard:
@@ -92,6 +93,10 @@ def get_francophonie() -> FrancophonieShowcase:
 
 def get_energie() -> EnergieShowcase:
     return container().energie
+
+
+def get_energie_martinique() -> EnergieShowcase:
+    return container().energie_mq
 
 
 def get_btp() -> BtpShowcase:

@@ -11,11 +11,12 @@
   <link rel="stylesheet" href="/static/tailwind.css?v={{ v }}"><!-- après les styles de la page, comme le faisait le script Tailwind -->
 </head>
 <body class="viz-root">
-{% set rubrique = "parcours" %}{% set titre = "Parcours" %}{% set accroche = "Data analyst, IA & big data · certifié Le Wagon (RNCP niveau 6)" %}{% set sources = "Installation à La Réunion dans les 30 jours suivant l'embauche" %}
+{% set rubrique = "parcours" %}{% set titre = "Parcours" %}{% set accroche = "Data analyst, IA & big data · certifié Le Wagon (RNCP niveau 6)" %}{% set sources = "Installation à La Réunion ou en Martinique dans les 30 jours suivant l'embauche" %}
 {% include "partials/entete.html" %}
 <main id="contenu" class="max-w-5xl mx-auto px-3 py-4 sm:p-6 space-y-4">
   <div class="flex flex-wrap items-center gap-3">
     <a class="bouton" href="/static/cv/CV-Axel-Claude-Data-Analyst.pdf?v={{ v }}" download>Télécharger le CV (PDF)</a>
+    <a class="bouton" href="/static/cv/CV-Axel-Claude-Data-Analyst-Martinique.pdf?v={{ v }}" download>Version Martinique (PDF)</a>
     <a class="bouton" href="/static/cv/CV-Axel-Claude-Data-Analyst-EN.pdf?v={{ v }}" download hreflang="en" lang="en">English resume (PDF)</a>
     <a class="underline muted text-sm" href="mailto:contact@axelclaude.fr">contact@axelclaude.fr</a>
     <a class="underline muted text-sm" href="https://github.com/AwelCarl972/Portfolio">Code du portfolio sur GitHub</a>

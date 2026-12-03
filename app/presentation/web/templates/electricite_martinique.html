@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/static/favicon.svg"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Électricité de la Martinique — une île encore au fioul, en données</title>
+  <meta name="description" content="Trois quarts de l'électricité martiniquaise viennent encore du fioul. Données ouvertes d'EDF, heure par heure, analysées en SQL avec la même chaîne que pour La Réunion.">
+  <script defer src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
+  <link rel="stylesheet" media="(prefers-color-scheme: light)" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/github.min.css">
+  <link rel="stylesheet" media="(prefers-color-scheme: dark)" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/github-dark.min.css">
+  <script defer src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"></script>
+  <link rel="stylesheet" href="/static/theme.css?v={{ v }}">
+  <style>
+    .lecture { border-left: 3px solid var(--s1); padding: 4px 0 4px 12px; font-size: 14px; }
+    table.simple { width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+    table.simple th { text-align: left; color: var(--text-secondary); font-weight: 500; border-bottom: 1px solid var(--grid); padding: 4px 6px; }
+    table.simple td { border-bottom: 1px solid var(--grid); padding: 4px 6px; }
+    table.simple td.n, table.simple th.n { text-align: right; }
+    .sql-box, .tbl-box { margin-top: 8px; }
+    .tile-value.vert { color: var(--s3); }
+  </style>
+  <link rel="stylesheet" href="/static/tailwind.css?v={{ v }}"><!-- après les styles de la page, comme le faisait le script Tailwind -->
+</head>
+<body class="viz-root">
+{% set rubrique = "realisations" %}{% set projet = "electricite-martinique" %}{% set titre = "Électricité de la Martinique" %}{% set accroche = "Une île encore au fioul, en données" %}{% set sources = "Open data EDF · 52 608 heures de production (2019-2024), bilans annuels, CO₂, consommation par commune → la même chaîne SQL que pour La Réunion → ECharts" %}
+{% include "partials/entete.html" %}
+
+<main id="contenu" class="max-w-7xl mx-auto px-3 py-4 sm:p-6 space-y-5">
+{% if missing %}
+  <div class="card"><h3>Données d'EDF absentes</h3>
+    <p class="sub">Téléchargez-les (huit fichiers pour les deux îles, et les communes de la Martinique) puis relancez le serveur :</p>
+    <pre class="text-sm">python -m app.infrastructure.opendata.fetch edf_horaire edf_annuel edf_co2 edf_conso edf_horaire_972 edf_annuel_972 edf_co2_972 edf_conso_972 communes_972</pre></div>
+{% else %}
+  {% set k = page.kpis %}
+  {% macro n(v) %}{{ "{:,.0f}".format(v).replace(",", " ") }}{% endmacro %}
+  {% macro p(v, d=1) %}{{ ("%." ~ d ~ "f")|format(v)|replace(".", ",") }}{% endmacro %}
+  {% set re = page.iles|selectattr("ile", "eq", "La Réunion")|first %}
+  {% set bio = page.en_mix|selectattr("filiere", "eq", "bioenergie")|list %}
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="mix" aria-selected="true">D'où vient l'électricité</button>
+    <button class="tab" role="tab" data-tab="rythmes" aria-selected="false">Une journée, deux saisons</button>
+    <button class="tab" role="tab" data-tab="conso" aria-selected="false">Qui consomme</button>
+    <button class="tab" role="tab" data-tab="donnees" aria-selected="false">Données & SQL</button>
+  </nav>
+
+  <!-- ============ Le mix ============ -->
+  <section role="tabpanel" id="tab-mix" class="space-y-4">
+    <p class="lecture">Comme La Réunion, la Martinique ne peut pas importer d'électricité : aucun câble ne la relie à ses voisines, tout
+      est produit sur l'île. En {{ k.an }}, <b>{{ p(k.fioul_pct, 0) }} %</b> de cette électricité vient encore du fioul, brûlé dans des
+      moteurs diesel et des turbines. La part renouvelable a doublé d'un coup entre 2018 et 2019, quand la biomasse est passée de
+      {{ n(bio[0].gwh) }} à {{ n(bio[1].gwh) }} GWh, puis elle n'a plus bougé : <b>{{ p(k.part_enr) }} %</b> en {{ k.an }}. Sur la même
+      période, La Réunion est passée à {{ p(re.part_enr) }} % ; la <a href="/reunion-martinique#electricite">comparaison des deux îles</a>
+      met les deux trajectoires côte à côte.</p>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="tile"><div class="tile-label">Part renouvelable ({{ k.an }})</div><div class="tile-value vert">{{ p(k.part_enr) }} %</div>
+        <div class="tile-sub muted">contre {{ p(k.part_enr_2018) }} % en 2018</div></div>
+      <div class="tile"><div class="tile-label">Électricité tirée du fioul ({{ k.an }})</div><div class="tile-value">{{ p(k.fioul_pct, 0) }} %</div>
+        <div class="tile-sub muted">moteurs diesel et turbines à combustion</div></div>
+      <div class="tile"><div class="tile-label">CO₂ émis pour produire l'électricité</div><div class="tile-value">{{ n(k.co2_kt) }} kt</div>
+        <div class="tile-sub muted">{{ n(k.co2_kt_2014) }} kt en 2014 · {{ p(100 * (k.co2_kt / k.co2_kt_2014 - 1), 0) }} %</div></div>
+      <div class="tile"><div class="tile-label">Coût moyen de production ({{ k.cout_annee }})</div><div class="tile-value">{{ n(k.cout_eur_mwh) }} €/MWh</div>
+        <div class="tile-sub muted">{{ n(re.cout_eur_mwh) }} € à La Réunion · seule année publiée</div></div>
+    </div>
+    <div class="grid lg:grid-cols-3 gap-4">
+      <div class="card lg:col-span-2" data-chart="mix" data-sql="en_mix">
+        <h3>D'où vient l'électricité de l'île</h3>
+        <p class="sub">Production annuelle par filière, en GWh · gris = fossile, couleurs = renouvelable · ligne = part renouvelable (axe de droite)</p>
+        <div class="chart chart-tall"></div>
+      </div>
+      <div class="card" data-chart="co2" data-sql="en_co2_q">
+        <h3>Le CO₂ baisse peu</h3>
+        <p class="sub">Émissions directes de la production d'électricité, en milliers de tonnes</p>
+        <div class="chart chart-tall"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Rythmes ============ -->
+  {% set j19 = page.en_journee|selectattr("h", "eq", 19)|list %}
+  {% set s = page.en_saisons %}
+  <section role="tabpanel" id="tab-rythmes" class="space-y-4" hidden>
+    <p class="lecture">Le réseau doit produire, à chaque instant, exactement ce que l'île consomme. À midi, le solaire couvre une petite part
+      de la demande ; à 19 h, il ne produit plus rien et le fioul assure <b>{{ n(j19[0].mw) }} MW</b> sur
+      {{ n(j19|sum(attribute="mw")) }}. Le climat, lui, varie peu : même à l'heure où l'écart est le plus grand, l'hivernage ne
+      demande que {{ n(page.ecart_saisons_mw) }} MW de plus que le carême.</p>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div class="card" data-chart="journee" data-sql="en_journee">
+        <h3>Une journée moyenne en 2023</h3>
+        <p class="sub">Puissance moyenne par heure et par filière, en MW, heure de la Martinique</p>
+        <div class="chart chart-tall"></div>
+      </div>
+      <div class="card" data-chart="saisons" data-sql="en_saisons">
+        <h3>L'hivernage consomme un peu plus que le carême</h3>
+        <p class="sub">Appel de puissance moyen par heure, 2019-2024 · hivernage = juin à octobre, carême = janvier à mars</p>
+        <div class="chart chart-tall"></div>
+      </div>
+    </div>
+    <div class="card" data-sql="en_pointe">
+      <h3>La pointe de l'année tombe en fin d'hivernage</h3>
+      <table class="simple mt-2"><thead><tr><th>Année</th><th>Heure la plus chargée</th><th class="n">Pointe (MW)</th><th class="n">Moyenne (MW)</th></tr></thead><tbody>
+      {% for r in page.en_pointe %}<tr><td>{{ r.annee }}</td><td>{{ r.heure_pointe }}</td>
+        <td class="n">{{ n(r.pointe_mw) }}</td><td class="n">{{ n(r.moyenne_mw) }}</td></tr>{% endfor %}
+      </tbody></table>
+      <p class="text-sm muted mt-2">Presque chaque année, l'heure la plus chargée tombe en septembre ou en octobre, vers midi, au plus chaud de
+        l'hivernage. Il faut des centrales capables de fournir {{ n(page.en_pointe[-1].pointe_mw) }} MW, alors que l'île n'en consomme que
+        {{ n(page.en_pointe[-1].moyenne_mw) }} en moyenne.</p>
+    </div>
+  </section>
+
+  <!-- ============ Consommation ============ -->
+  {% set sec = page.en_secteurs %}
+  {% set c = page.en_communes %}
+  <section role="tabpanel" id="tab-conso" class="space-y-4" hidden>
+    <p class="lecture">Les foyers ({{ p(sec|selectattr("secteur", "eq", "Résidentiel")|map(attribute="part_pct")|first, 0) }} %) et le
+      tertiaire ({{ p(sec|selectattr("secteur", "eq", "Tertiaire")|map(attribute="part_pct")|first, 0) }} % : commerces, bureaux, hôpitaux,
+      administrations) consomment presque toute l'électricité, comme à La Réunion. D'une commune à l'autre, l'écart est grand : un foyer de
+      {{ c[0].nom }} consomme {{ n(c[0].kwh_par_foyer) }} kWh par an, plus du double d'un foyer de {{ c[-1].nom }}
+      ({{ n(c[-1].kwh_par_foyer) }} kWh). Les communes du littoral touristique, où l'on climatise, sont en tête ; les bourgs ruraux du Nord
+      ferment la marche.</p>
+    <div class="card" data-chart="communes" data-sql="en_communes">
+      <h3>Consommation d'un foyer, commune par commune</h3>
+      <p class="sub">Électricité résidentielle par compteur, en kWh par an, {{ c[0].annee }}</p>
+      <div class="chart" style="height: 640px"></div>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div class="card">
+        <h3>Ce que j'en retiens sur l'île</h3>
+        <ul class="text-sm list-disc ml-5 space-y-1 mt-2">
+          <li><b>La transition reste à faire</b> : la biomasse a fait gagner quinze points d'un coup, puis la part renouvelable s'est arrêtée
+            autour d'un quart. La Réunion montre qu'une île peut aller beaucoup plus loin, en convertissant ses centrales thermiques.</li>
+          <li><b>Le solaire ne suffit pas à une île</b> : il produit à midi, alors que la demande du soir arrive après le coucher du soleil.
+            C'est là que le fioul reste indispensable.</li>
+          <li><b>Un climat plus égal</b> : l'écart entre saison chaude et saison fraîche est trois fois plus faible qu'à La Réunion, qui a de
+            vrais hivers dans ses Hauts.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Pourquoi c'est utile à un employeur</h3>
+        <ul class="text-sm list-disc ml-5 space-y-1 mt-2">
+          <li><b>Une seule chaîne pour deux îles</b> : les mêmes tables et les mêmes requêtes servent la page de La Réunion et celle-ci ; seule la
+            colonne « île » change. Ajouter la Guadeloupe ou la Guyane ne demanderait que leurs fichiers.</li>
+          <li><b>Des chiffres recoupés</b> : les totaux horaires collent au bilan annuel à {{ p(page.ecart_horaire_pct) }} % près. La part renouvelable
+            recalculée dépasse celle d'EDF de moins d'un point chaque année : je le signale plutôt que de recopier le chiffre publié.</li>
+          <li><b>Le sujet local par excellence</b> : prix de l'électricité, dépendance au pétrole et vie chère sont au cœur des débats en Martinique.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Limites</h3>
+      <ul class="text-sm list-disc ml-5 space-y-1 mt-2 muted">
+        <li><b>Renouvelable ne veut pas dire local</b> : une partie de la biomasse brûlée peut être importée. La part renouvelable ne dit rien de
+          l'autonomie énergétique de l'île.</li>
+        <li>Au pas horaire, EDF regroupe les filières autrement qu'au bilan annuel : la part renouvelable est lue dans le bilan annuel, jamais dans
+          les données horaires.</li>
+        <li>Deux heures sur trois sont « estimées » et non validées. Le coût moyen de production n'est publié que pour 2019.</li>
+        <li>La consommation par foyer dépend aussi du revenu et de la taille des logements, pas seulement du climat : les données ne permettent
+          pas de faire la part des choses.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ Données ============ -->
+  <section role="tabpanel" id="tab-donnees" class="space-y-4" hidden>
+    <div class="flow">
+      <div class="flow-step"><b>1 · Téléchargement</b>4 jeux EDF par l'API de leur portail, page par page (10 000 lignes)</div><div class="flow-arrow">→</div>
+      <div class="flow-step"><b>2 · Deux îles, une table</b>colonne « île » ajoutée d'après le fichier, heure locale reconstituée</div><div class="flow-arrow">→</div>
+      <div class="flow-step"><b>3 · Format long</b><code class="inline">UNPIVOT</code> du bilan annuel, filières et communes jointes au domaine</div><div class="flow-arrow">→</div>
+      <div class="flow-step"><b>4 · Contrôles</b>part recalculée contre publiée, horaire contre annuel, heures complètes</div><div class="flow-arrow">→</div>
+      <div class="flow-step"><b>5 · Restitution</b>{{ page.sql.values()|rejectattr("etape")|list|length }} requêtes nommées, filtrées sur l'île → JSON → ECharts</div>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div class="card"><h3>Sources</h3>
+        <table class="simple"><thead><tr><th>Fichier</th><th>Jeu de données EDF</th><th class="n">Lignes</th><th class="n">Ko</th></tr></thead><tbody>
+        {% set titres = {"edf_horaire_972": "Production par filière au pas horaire, 2019-2024",
+                         "edf_annuel_972": "Production annuelle validée par filière, 2018-2024",
+                         "edf_co2_972": "Émissions annuelles de CO₂, 2014-2024",
+                         "edf_conso_972": "Consommation annuelle par commune et secteur"} %}
+        {% for s in page.sources %}
+          <tr><td><code class="inline">{{ s.fichier }}</code></td><td>{{ titres[s.fichier.split(".")[0]] }}</td>
+            <td class="n">{{ n(s.lignes) }}</td><td class="n">{{ s.ko }}</td></tr>{% endfor %}
+        </tbody></table>
+        <p class="text-sm muted mt-2">Portail : <a class="underline" href="https://opendata.edf.fr/">opendata.edf.fr</a> · Licence Ouverte.</p></div>
+      <div class="card" data-sql="en_qualite"><h3>Du brut au retenu</h3>
+        <table class="simple"><tbody>{% for q in page.en_qualite %}
+          <tr><td>{{ q.etape }}</td><td class="n">{{ n(q.valeur) if q.valeur % 1 == 0 else p(q.valeur, 2) }}</td></tr>{% endfor %}
+        </tbody></table>
+        <p class="text-sm mt-3"><b>Règles de nettoyage</b></p>
+        <ul class="text-sm list-disc ml-5 muted">
+          <li>le fichier annonce +00:00 sur toute la période, mais le pic solaire tombe à midi : ce sont des heures de la Martinique écrites comme
+            de l'UTC, comme à La Réunion. Le même calcul sert aux deux îles ;</li>
+          <li>une heure apparaît deux fois : on garde une ligne par heure, sans inventer celle qui manque ;</li>
+          <li>la nuit, le « solaire » est légèrement négatif (consommation propre des onduleurs) : gardé tel quel dans les totaux, ramené à 0 dans
+            la journée type ;</li>
+          <li>EDF écrit les communes en capitales sans accents : la jointure se fait par code INSEE, avec les noms officiels.</li>
+        </ul>
+      </div>
+    </div>
+    <h3 class="font-semibold">Chargement et nettoyage</h3>
+    {% for name, q in page.sql.items() if q.etape %}
+    <details class="sql" id="sql-{{ name }}"><summary><b>{{ name }}</b> <span class="muted text-sm">{{ q.description }}</span></summary>
+      <pre class="code"><code class="language-sql">{{ q.sql }}</code></pre></details>{% endfor %}
+    <h3 class="font-semibold">Requêtes de la page</h3>
+    {% for name, q in page.sql.items() if not q.etape %}
+    <details class="sql" id="sql-{{ name }}"><summary><b>{{ name }}</b> <span class="muted text-sm">{{ q.description }}</span></summary>
+      <pre class="code"><code class="language-sql">{{ q.sql }}</code></pre></details>{% endfor %}
+  </section>
+  <script type="application/json" id="page-data">{{ page|tojson }}</script>
+{% endif %}
+</main>
+<script defer src="/static/energie.js?v={{ v }}"></script>
+<script defer src="/static/onglets.js?v={{ v }}"></script>
+{% include "partials/pied.html" %}
+</body>
+</html>

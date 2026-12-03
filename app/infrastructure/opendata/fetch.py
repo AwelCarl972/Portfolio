@@ -88,6 +88,14 @@ EDF_DATASETS: dict[str, str] = {
     "edf_co2": "zmuebeju721pnwjf7g6m1cdg",      # émissions annuelles de CO2 de la production électrique, 2014-2024
     "edf_conso": "y-lrvrtj10y9rmewc5vigrh-",    # consommation annuelle par commune et secteur
 }
+# Les mêmes quatre jeux pour la Martinique, mêmes colonnes, sur le portail national d'EDF (même plateforme data-fair)
+EDF_972 = "https://opendata.edf.fr/data-fair/api/v1/datasets/{id}/lines"
+EDF_DATASETS_972: dict[str, str] = {
+    "edf_horaire_972": "j-52hkpz8u5ia4qwfytvnimm",
+    "edf_annuel_972": "lip-fvwxnaxjqkgt27eqigxp",
+    "edf_co2_972": "ks-qr1k-1gmbsxbkqx-vvhdw",
+    "edf_conso_972": "arwnmd1vyjg0asuy4oj7p0o4",
+}
 _AGENT = {"User-Agent": "opendata-fetch/1.0"}  # les deux serveurs rejettent l'agent par défaut « Python-urllib » (403)
 
 # Commande publique (DECP, data.economie.gouv.fr) : marchés de travaux (CPV 45) exécutés à La Réunion.
@@ -259,8 +267,8 @@ def _get(url: str) -> bytes:
         return r.read()
 
 
-def _edf(dataset: str) -> bytes:
-    url = EDF.format(id=dataset) + "?size=10000"
+def _edf(dataset: str, base: str = EDF) -> bytes:
+    url = base.format(id=dataset) + "?size=10000"
     lignes: list[dict] = []
     while url:
         page = json.loads(_get(url))
@@ -288,9 +296,9 @@ def fetch(name: str) -> Path:
         out = RAW / f"{name}.csv"
         out.write_bytes(_decp(name) if name in DECP_DATASETS else _sirene())
         return out
-    if name in EDF_DATASETS:
+    if name in EDF_DATASETS or name in EDF_DATASETS_972:
         out = RAW / f"{name}.csv"
-        out.write_bytes(_edf(EDF_DATASETS[name]))
+        out.write_bytes(_edf(EDF_DATASETS[name]) if name in EDF_DATASETS else _edf(EDF_DATASETS_972[name], EDF_972))
         return out
     if name in TABLES or name in TABLES_GZ:
         pid = TABLES.get(name) or TABLES_GZ[name]
@@ -320,7 +328,7 @@ def fetch(name: str) -> Path:
 
 if __name__ == "__main__":
     RAW.mkdir(parents=True, exist_ok=True)
-    for n in sys.argv[1:] or [*DATASETS, *FILES, *TABLES, *TABLES_GZ, *IRCC_FILES, "statcan_recensement_villes", *EDF_DATASETS,
+    for n in sys.argv[1:] or [*DATASETS, *FILES, *TABLES, *TABLES_GZ, *IRCC_FILES, "statcan_recensement_villes", *EDF_DATASETS, *EDF_DATASETS_972,
                                 *DECP_DATASETS, "sirene_decp",  # SIRENE après les DECP : il les lit
                                 *ILES, "loyers_iles", *DECP_972, "sirene_decp_972"]:
         p = fetch(n)
