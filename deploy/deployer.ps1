@@ -9,7 +9,9 @@ param(
                           "decp_arrete2019_972", "decp_arrete2022_972", "sirene_decp_972"),
   [string[]]$Pages = @("/btp", "/martinique", "/reunion-martinique", "/observatoire")
 )
-$ErrorActionPreference = "Stop"
+# Pas "Stop" : sous PowerShell 5.1, dès que la sortie est redirigée, ce que ssh écrit sur stderr (« Connection closed »)
+# devient une erreur qui arrête le script. Chaque commande externe est vérifiée par son code de sortie ($LASTEXITCODE).
+$ErrorActionPreference = "Continue"
 $hote = $env:PORTFOLIO_HOTE
 if (-not $hote) { throw "Définissez PORTFOLIO_HOTE (utilisateur@adresse du serveur) avant de lancer le déploiement." }
 $tag = git rev-parse --short HEAD
