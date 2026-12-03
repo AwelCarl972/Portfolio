@@ -10,6 +10,8 @@ from app.application.use_cases.btp import BtpShowcase
 from app.application.use_cases.fleet_overview import FleetOverview
 from app.application.use_cases.energie import EnergieShowcase
 from app.application.use_cases.francophonie import FrancophonieShowcase
+from app.application.use_cases.comparatif import ComparatifShowcase
+from app.application.use_cases.martinique import MartiniqueShowcase
 from app.application.use_cases.projets import ProjetsShowcase
 from app.application.use_cases.territory_dashboard import TerritoryDashboard
 from app.infrastructure.ai.llm import build_llm
@@ -22,6 +24,7 @@ from app.infrastructure.sql.repository import (Database, DuckEntityCatalog, Duck
 from app.infrastructure.sql.btp_repository import DuckBtpRepository
 from app.infrastructure.sql.energie_repository import DuckEnergieRepository
 from app.infrastructure.sql.francophonie_repository import DuckFrancophonieRepository
+from app.infrastructure.sql.iles_repository import DuckIlesRepository
 from app.infrastructure.sql.projets_repository import DuckProjetsRepository
 from app.infrastructure.sql.territory_repository import DuckTerritoryRepository
 
@@ -36,6 +39,8 @@ class Container:
     francophonie: FrancophonieShowcase
     energie: EnergieShowcase
     btp: BtpShowcase
+    martinique: MartiniqueShowcase
+    comparatif: ComparatifShowcase
 
 
 def _secret(data_dir: Path) -> bytes:
@@ -65,9 +70,12 @@ def container() -> Container:
     energie.load()  # tables en_* : électricité de La Réunion (open data EDF)
     btp = DuckBtpRepository(db, db_path.parent / "raw")
     btp.load()  # tables bt_* : commande publique de travaux (DECP + SIRENE) et permis de construire
+    iles = DuckIlesRepository(db, db_path.parent / "raw")
+    iles.load()  # tables il_* : ventes et marchés de travaux des deux îles, mêmes règles (pages Martinique et comparatif)
     return Container(FleetOverview(repo), AnalyzeReport(repo, anonymizer, build_llm()), store,
                      TerritoryDashboard(territory), ProjetsShowcase(projets), FrancophonieShowcase(francophonie),
-                     EnergieShowcase(energie), BtpShowcase(btp))
+                     EnergieShowcase(energie), BtpShowcase(btp),
+                     MartiniqueShowcase(iles), ComparatifShowcase(iles))
 
 
 def get_territory() -> TerritoryDashboard:
@@ -88,6 +96,14 @@ def get_energie() -> EnergieShowcase:
 
 def get_btp() -> BtpShowcase:
     return container().btp
+
+
+def get_martinique() -> MartiniqueShowcase:
+    return container().martinique
+
+
+def get_comparatif() -> ComparatifShowcase:
+    return container().comparatif
 
 
 def get_overview() -> FleetOverview:

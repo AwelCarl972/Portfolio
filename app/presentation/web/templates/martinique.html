@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/static/favicon.svg"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Martinique — immobilier et commande publique de travaux, en données</title>
+  <meta name="description" content="Prix de l'immobilier commune par commune et marchés publics de travaux en Martinique : données ouvertes DVF, DECP et SIRENE analysées en SQL, avec La Réunion en comparaison.">
+  <script defer src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
+  <link rel="stylesheet" media="(prefers-color-scheme: light)" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/github.min.css">
+  <link rel="stylesheet" media="(prefers-color-scheme: dark)" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/github-dark.min.css">
+  <script defer src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"></script>
+  <link rel="stylesheet" href="/static/theme.css?v={{ v }}">
+  <style>
+    .lecture { border-left: 3px solid var(--s1); padding: 4px 0 4px 12px; font-size: 14px; }
+    table.simple { width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+    table.simple th { text-align: left; color: var(--text-secondary); font-weight: 500; border-bottom: 1px solid var(--grid); padding: 4px 6px; }
+    table.simple td { border-bottom: 1px solid var(--grid); padding: 4px 6px; }
+    table.simple td.n, table.simple th.n { text-align: right; }
+    .scroll-x { overflow-x: auto; }
+    .sql-box, .tbl-box { margin-top: 8px; }
+    .pastille { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: baseline; }
+  </style>
+  <link rel="stylesheet" href="/static/tailwind.css?v={{ v }}"><!-- après les styles de la page, comme le faisait le script Tailwind -->
+</head>
+<body class="viz-root">
+{% set rubrique = "realisations" %}{% set projet = "martinique" %}{% set titre = "Martinique" %}{% set accroche = "L'immobilier et les chantiers publics de l'île, en données" %}{% set sources = "Ventes immobilières (DVF) · commande publique de travaux (DECP) · répertoire SIRENE → SQL DuckDB → ECharts" %}
+{% include "partials/entete.html" %}
+
+<main id="contenu" class="max-w-7xl mx-auto px-3 py-4 sm:p-6 space-y-5">
+{% if missing %}
+  <div class="card"><h3>Données de la Martinique absentes</h3>
+    <p class="sub">Téléchargez-les (quelques minutes : le répertoire SIRENE est interrogé entreprise par entreprise) puis relancez le serveur :</p>
+    <pre class="text-sm">python -m app.infrastructure.opendata.fetch dvf_972 communes_972 decp_arrete2019_972 decp_arrete2022_972 sirene_decp_972</pre></div>
+{% else %}
+  {% set i = page.immo %}{% set k = page.kpis %}{% set r = page.reunion %}
+  {% macro n(v) %}{{ "{:,.0f}".format(v).replace(",", " ") }}{% endmacro %}
+  {% macro p(v, d=1) %}{{ ("%." ~ d ~ "f")|format(v)|replace(".", ",") }}{% endmacro %}
+  {% macro signe(v, d=0) %}{{ "+" if v > 0 else "" }}{{ p(v, d) }}{% endmacro %}
+  {% set communes = page.mq_immo_communes %}
+  {% set ic = page.mq_immo_interco %}
+  {% set sud = ic|selectattr("interco", "eq", page.intercos[1])|first %}
+  {% set nord = ic|selectattr("interco", "eq", page.intercos[2])|first %}
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="immobilier" aria-selected="true">Immobilier</button>
+    <button class="tab" role="tab" data-tab="commande" aria-selected="false">Commande publique de travaux</button>
+    <button class="tab" role="tab" data-tab="entreprises" aria-selected="false">Qui remporte les marchés</button>
+    <button class="tab" role="tab" data-tab="donnees" aria-selected="false">Données & SQL</button>
+  </nav>
+
+  <!-- ============ Immobilier ============ -->
+  <section role="tabpanel" id="tab-immobilier" class="space-y-4">
+    <p class="lecture">J'ai vécu sept ans en Martinique et j'y ai dirigé les travaux d'une entreprise du bâtiment. J'ai repris ici les
+      méthodes de mes pages sur La Réunion, avec les données ouvertes de l'île. Entre {{ i.an_min }} et {{ i.an_max }}, j'ai retenu
+      <b>{{ n(i.ventes) }} ventes</b> d'une maison ou d'un appartement. L'île se coupe en deux : dans le Sud touristique, le mètre carré
+      se vend <b>{{ n(sud.prix_m2) }} €</b> en valeur médiane, contre <b>{{ n(nord.prix_m2) }} €</b> dans le Nord, et l'écart va de
+      {{ n(communes[0].prix_m2) }} € à {{ communes[0].nom }} à {{ n(communes[-1].prix_m2) }} € à {{ communes[-1].nom }}.</p>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="tile"><div class="tile-label">Ventes retenues</div><div class="tile-value">{{ n(i.ventes) }}</div>
+        <div class="tile-sub muted">{{ i.an_min }}-{{ i.an_max }} · un seul logement par vente</div></div>
+      <div class="tile"><div class="tile-label">Appartement, prix médian au m² ({{ i.an_max }})</div><div class="tile-value">{{ n(i.m2_appart) }} €</div>
+        <div class="tile-sub muted">{{ signe(i.evol_appart_pct) }} % depuis {{ i.an_min }}</div></div>
+      <div class="tile"><div class="tile-label">Maison, prix médian au m² ({{ i.an_max }})</div><div class="tile-value">{{ n(i.m2_maison) }} €</div>
+        <div class="tile-sub muted">{{ signe(i.evol_maison_pct, 0 if i.evol_maison_pct|abs >= 1 else 1) }} % depuis {{ i.an_min }}</div></div>
+      <div class="tile"><div class="tile-label">Prix médian d'un bien ({{ i.an_max }})</div><div class="tile-value">{{ n(i.prix_median / 1000) }} k€</div>
+        <div class="tile-sub muted">la moitié des ventes se fait en dessous</div></div>
+    </div>
+    {% set carte_src = "/static/immo/ventes-972.json" %}{% include "partials/carte_immo.html" %}
+    <div class="grid lg:grid-cols-3 gap-4">
+      <div class="card lg:col-span-2" data-chart="communes" data-sql="mq_immo_communes">
+        <h3>Le prix du mètre carré, commune par commune</h3>
+        <p class="sub">Prix médian au m², maisons et appartements, {{ i.an_min }}-{{ i.an_max }} · couleur = communauté d'agglomération · communes d'au moins 10 ventes</p>
+        <div class="chart" style="height: 640px"></div>
+      </div>
+      <div class="space-y-4">
+        <div class="card" data-sql="mq_immo_interco">
+          <h3>Trois agglomérations, trois marchés</h3>
+          <table class="simple mt-2"><thead><tr><th>Agglomération</th><th class="n">€/m²</th><th class="n">Ventes par an<br>/ 1 000 hab.</th></tr></thead><tbody>
+          {% for x in ic %}<tr><td><span class="pastille" data-interco="{{ loop.index0 }}"></span>{{ x.interco }}</td><td class="n">{{ n(x.prix_m2) }}</td>
+            <td class="n">{{ p(x.ventes_an_1000hab) }}</td></tr>{% endfor %}
+          </tbody></table>
+          {% set centre = ic|selectattr("interco", "eq", page.intercos[0])|first %}
+          <p class="text-sm muted mt-2">Rapporté à sa population, le Nord vend {{ p(centre.ventes_an_1000hab / nord.ventes_an_1000hab, 0) }} fois
+            moins de logements que le Centre : un marché plus étroit, où les prix restent bas.</p>
+        </div>
+        <div class="card" data-chart="annees" data-sql="mq_immo_an">
+          <h3>Les appartements montent, pas les maisons</h3>
+          <p class="sub">Prix médian au m² chaque année</p>
+          <div class="chart" style="height: 230px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div class="card" data-chart="taille" data-sql="mq_immo_taille">
+        <h3>Ce que coûte un appartement selon sa taille</h3>
+        <p class="sub">Prix médian de vente, en milliers d'euros, par nombre de pièces et par agglomération</p>
+        <div class="chart"></div>
+      </div>
+      <div class="card" data-sql="mq_immo_communes">
+        <h3>Ce qui a bougé depuis {{ i.an_min }}</h3>
+        {% set evol = communes|selectattr("evol_pct")|sort(attribute="evol_pct", reverse=True)|list %}
+        <p class="sub">Prix médian au m² des deux dernières années contre les deux premières · communes d'au moins 20 ventes sur chaque période</p>
+        <div class="tbl" style="max-height: 290px"><table class="simple"><thead><tr><th>Commune</th><th class="n">€/m²</th><th class="n">Évolution</th><th class="n">Ventes</th></tr></thead><tbody>
+        {% for x in evol %}<tr><td>{{ x.nom }}</td><td class="n">{{ n(x.prix_m2) }}</td><td class="n">{{ signe(x.evol_pct) }} %</td><td class="n">{{ n(x.ventes) }}</td></tr>{% endfor %}
+        </tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Commande publique ============ -->
+  <section role="tabpanel" id="tab-commande" class="space-y-4" hidden>
+    <p class="lecture">Collectivité territoriale de Martinique, communes, agglomérations, bailleurs sociaux : comme à La Réunion, l'argent
+      public fait vivre une grande partie du BTP. J'ai rassemblé les <b>{{ n(k.marches) }} marchés de travaux</b> exécutés sur l'île et
+      notifiés entre {{ k.an_min }} et {{ k.an_max }}, puis nommé chaque acheteur et chaque entreprise grâce au répertoire SIRENE. Le marché
+      médian vaut <b>{{ n(k.montant_median / 1000) }} k€</b>{% if k.offre_unique_pct is not none %}, et depuis 2024, {{ p(k.offre_unique_pct, 0) }} %
+      des marchés n'ont reçu <b>qu'une seule offre</b>{% if r %}, contre {{ p(r.offre_unique_pct, 0) }} % à La Réunion{% endif %}{% endif %}.</p>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="tile"><div class="tile-label">Marchés de travaux recensés</div><div class="tile-value">{{ n(k.marches) }}</div>
+        <div class="tile-sub muted">{{ k.an_min }}-{{ k.an_max }} · {{ n(k.acheteurs) }} acheteurs publics</div></div>
+      <div class="tile"><div class="tile-label">Marché médian</div><div class="tile-value">{{ n(k.montant_median / 1000) }} k€</div>
+        <div class="tile-sub muted">{% if r %}La Réunion : {{ n(r.montant_median / 1000) }} k€{% else %}la moitié des marchés vaut moins{% endif %}</div></div>
+      <div class="tile"><div class="tile-label">Une seule offre reçue</div><div class="tile-value">{{ p(k.offre_unique_pct, 0) }} %</div>
+        <div class="tile-sub muted">marchés publiés depuis 2024{% if r %} · La Réunion : {{ p(r.offre_unique_pct, 0) }} %{% endif %}</div></div>
+      <div class="tile"><div class="tile-label">Montant remporté par des entreprises de l'île</div><div class="tile-value">{{ p(k.part_locale_pct, 0) }} %</div>
+        <div class="tile-sub muted">établissement signataire en Martinique{% if r %} · La Réunion : {{ p(r.part_locale_pct, 0) }} %{% endif %}</div></div>
+    </div>
+    <div class="grid lg:grid-cols-3 gap-4">
+      <div class="card lg:col-span-2" data-chart="par_an" data-sql="mq_par_an">
+        <h3>Marchés de travaux publiés chaque année</h3>
+        <p class="sub">Nombre de marchés par tranche de montant · la hausse de 2024 reflète surtout la nouvelle obligation de publication · {{ k.an_max }} : année en cours</p>
+        <div class="chart chart-tall"></div>
+      </div>
+      <div class="card" data-chart="concurrence" data-sql="mq_concurrence">
+        <h3>Combien de concurrents ?</h3>
+        <p class="sub">Répartition des marchés selon le nombre d'offres reçues, par tranche de montant (marchés publiés depuis 2024)</p>
+        <div class="chart chart-tall"></div>
+      </div>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div class="card" data-chart="familles" data-sql="mq_familles">
+        <h3>Ce qui est commandé</h3>
+        <p class="sub">Montant notifié par famille de travaux (code CPV), en millions d'euros · gris = code générique, sans détail</p>
+        <div class="chart"></div>
+      </div>
+      <div class="card" data-chart="acheteurs" data-sql="mq_acheteurs_type">
+        <h3>Qui commande</h3>
+        <p class="sub">Montant notifié par type d'acheteur public, en millions d'euros (catégorie juridique INSEE)</p>
+        <div class="chart"></div>
+        {% set ctm = page.mq_top_acheteurs[0] %}
+        <p class="text-sm muted mt-2">La Collectivité territoriale passe surtout des accords-cadres de plusieurs années, par secteur de l'île :
+          son marché médian vaut {{ p(ctm.median_k / 1000) }} M€, et ce montant est un plafond, pas une dépense. Son poids est donc surestimé ici.</p>
+      </div>
+    </div>
+    <div class="card" data-sql="mq_top_acheteurs">
+      <h3>Les 15 acheteurs qui commandent le plus de travaux</h3>
+      <div class="scroll-x"><table class="simple mt-2"><thead><tr><th>Acheteur</th><th>Type</th><th class="n">Marchés</th><th class="n">Montant (M€)</th><th class="n">Médian (k€)</th></tr></thead><tbody>
+      {% for x in page.mq_top_acheteurs %}<tr><td>{{ x.nom }}</td><td class="muted">{{ x.type_acheteur }}</td><td class="n">{{ n(x.marches) }}</td>
+        <td class="n">{{ p(x.montant_m) }}</td><td class="n">{{ n(x.median_k) }}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </div>
+    {% if page.mq_hors_norme_q %}
+    <div class="card" data-sql="mq_hors_norme_q">
+      <h3>Mis à part : les contrats globaux de plus de 100 M€</h3>
+      <p class="sub">Conception, construction, puis exploitation sur des années : retirés de tous les totaux et classements de la page</p>
+      <div class="scroll-x"><table class="simple mt-2"><thead><tr><th>Année</th><th>Acheteur</th><th>Titulaire (mandataire)</th><th>Objet</th><th class="n">Montant (M€)</th></tr></thead><tbody>
+      {% for x in page.mq_hors_norme_q %}<tr><td>{{ x.annee }}</td><td>{{ x.acheteur }}</td><td>{{ x.titulaire }}</td>
+        <td class="muted">{{ x.objet|truncate(110) }}</td><td class="n">{{ p(x.montant_m) }}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- ============ Entreprises ============ -->
+  <section role="tabpanel" id="tab-entreprises" class="space-y-4" hidden>
+    {% set pme = page.mq_taille|selectattr("categorie", "eq", "PME")|map(attribute="part_montant_pct")|sum %}
+    <p class="lecture">{{ n(k.entreprises) }} entreprises ont remporté au moins un marché de travaux. Les PME en captent
+      <b>{{ p(pme, 0) }} %</b> du montant, et les établissements situés sur l'île <b>{{ p(k.part_locale_pct, 0) }} %</b>. Quand un même
+      plafond d'accord-cadre est partagé entre plusieurs entreprises, chacune en reçoit une part égale.</p>
+    <div class="card" data-sql="mq_top_titulaires">
+      <h3>Les 15 entreprises qui remportent le plus de montant</h3>
+      <div class="scroll-x"><table class="simple mt-2"><thead><tr><th class="n">Rang</th><th>Entreprise</th><th>Taille</th><th>Établissement</th><th class="n">Marchés</th><th class="n">Montant (M€)</th><th class="n">Part</th></tr></thead><tbody>
+      {% for x in page.mq_top_titulaires %}<tr><td class="n">{{ x.rang }}</td><td>{{ x.nom }}</td><td class="muted">{{ x.categorie }}</td><td class="muted">{{ x.implantation }}</td>
+        <td class="n">{{ n(x.marches) }}</td><td class="n">{{ p(x.montant_m) }}</td><td class="n">{{ p(x.part_pct) }} %</td></tr>{% endfor %}
+      </tbody></table></div>
+      <p class="text-sm muted mt-2">Montants notifiés : pour un accord-cadre, c'est un plafond, pas ce qui a été réellement facturé.</p>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div class="card" data-chart="entreprises" data-sql="mq_taille">
+        <h3>PME, ETI ou grands groupes ?</h3>
+        <p class="sub">Part du montant remporté, selon la taille de l'entreprise (INSEE) et l'implantation de l'établissement signataire</p>
+        <div class="chart"></div>
+      </div>
+      <div class="card">
+        <h3>Pourquoi cette page</h3>
+        <ul class="text-sm list-disc ml-5 space-y-1 mt-2">
+          <li>J'ai été <b>directeur technique d'une entreprise de BTP en Martinique</b> : ces acheteurs, ces procédures et ces chantiers, je les ai
+            connus de l'autre côté du bureau.</li>
+          <li>La même chaîne sert les deux îles : un code de département change, et les règles de nettoyage restent celles de
+            <a href="/btp">la page BTP de La Réunion</a>. C'est ce qui permet de <a href="/reunion-martinique">comparer les deux îles</a>
+            chiffre à chiffre.</li>
+          <li>Pour une entreprise ou une collectivité martiniquaise, je peux brancher la même méthode sur ses propres données : budget contre
+            réalisé, délais, marges par chantier.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Données ============ -->
+  <section role="tabpanel" id="tab-donnees" class="space-y-4" hidden>
+    <div class="flow">
+      <div class="flow-step"><b>1 · Téléchargement</b>ventes DVF {{ i.an_min }}-{{ i.an_max }} et marchés de travaux (CPV 45) exécutés en 972</div><div class="flow-arrow">→</div>
+      <div class="flow-step"><b>2 · Enrichissement</b>{{ n(page.sources|selectattr("fichier", "eq", "sirene_decp_972.csv")|map(attribute="lignes")|first) }} SIRET interrogés dans SIRENE : nom, taille, implantation</div><div class="flow-arrow">→</div>
+      <div class="flow-step"><b>3 · Nettoyage</b>ventes regroupées par mutation, bornes de surface et de prix, doublons et plafonds partagés</div><div class="flow-arrow">→</div>
+      <div class="flow-step"><b>4 · Classement</b>agglomérations, familles de travaux et types d'acheteurs écrits dans le domaine</div><div class="flow-arrow">→</div>
+      <div class="flow-step"><b>5 · Restitution</b>{{ page.sql.values()|rejectattr("etape")|list|length }} requêtes nommées → JSON → ECharts</div>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div class="card"><h3>Sources</h3>
+        <table class="simple"><thead><tr><th>Fichier</th><th>Jeu de données</th><th class="n">Lignes</th><th class="n">Ko</th></tr></thead><tbody>
+        {% set titres = {"dvf_972": "Demandes de valeurs foncières géolocalisées, Etalab (files.data.gouv.fr)",
+                         "communes_972": "Communes, population légale et superficie (geo.api.gouv.fr)",
+                         "decp_arrete2019_972": "Marchés publics, format de l'arrêté de 2019 (data.economie.gouv.fr)",
+                         "decp_arrete2022_972": "Marchés publics, format de l'arrêté de 2022, publié depuis 2024",
+                         "sirene_decp_972": "Répertoire SIRENE (recherche-entreprises.api.gouv.fr)"} %}
+        {% for s in page.sources %}
+          <tr><td><code class="inline">{{ s.fichier }}</code></td><td>{{ titres[s.fichier.split(".")[0]] }}</td>
+            <td class="n">{{ n(s.lignes) }}</td><td class="n">{{ s.ko }}</td></tr>{% endfor %}
+        </tbody></table>
+        <p class="text-sm muted mt-2">Licence Ouverte. Les dirigeants renvoyés par SIRENE ne sont pas conservés, et un entrepreneur individuel
+          n'est jamais nommé : c'est une personne, pas une société.</p></div>
+      <div class="card" data-sql="mq_qualite"><h3>Du brut au retenu</h3>
+        <table class="simple"><tbody>{% for q in page.mq_qualite %}
+          <tr><td>{{ q.etape }}</td><td class="n">{{ n(q.valeur) if q.valeur % 1 == 0 else p(q.valeur, 1) }}</td></tr>{% endfor %}
+        </tbody></table>
+        <p class="text-sm mt-3"><b>Règles de nettoyage</b></p>
+        <ul class="text-sm list-disc ml-5 muted">
+          <li>DVF écrit une ligne par local : une maison vendue avec son garage fait deux lignes, avec le prix total répété. Les lignes sont
+            regroupées par mutation avant tout calcul, et un même logement répété sur plusieurs parcelles n'est compté qu'une fois ;</li>
+          <li>une vente de plusieurs logements, avec un local commercial ou à cheval sur deux communes n'a pas de prix au m² lisible :
+            elle est écartée. Les ventes sur plan (neuf) sont gardées. Ce sont exactement les règles de la carte des prix, qui retient
+            donc les mêmes ventes que les tableaux ;</li>
+          <li>surface de 15 à 400 m² et prix de 500 à 12 000 €/m², les mêmes bornes qu'à La Réunion ;</li>
+          <li>marchés : mêmes règles que la page BTP (deux formats empilés, SIRET rétablis, plafonds partagés comptés une fois).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Limites</h3>
+      <ul class="text-sm list-disc ml-5 space-y-1 mt-2 muted">
+        <li>Le DVF géolocalisé publié en ligne commence en {{ i.an_min }} : il ne permet pas de remonter plus loin, et l'année {{ i.an_max }}
+          peut être incomplète.</li>
+        <li>Le prix d'une maison inclut son terrain : le prix au m² habitable d'une maison n'est pas comparable à celui d'un appartement.</li>
+        <li>Les données de la commande publique ne sont pas exhaustives, et le bond de 2024 vient du nouveau format de publication.</li>
+        <li>Un montant notifié n'est pas un chiffre d'affaires : pour un accord-cadre, c'est un plafond.</li>
+        <li>L'implantation est celle de l'établissement qui a signé : une agence martiniquaise d'un groupe national compte comme locale.</li>
+      </ul>
+    </div>
+    <h3 class="font-semibold">Chargement et nettoyage</h3>
+    {% for name, q in page.sql.items() if q.etape %}
+    <details class="sql" id="sql-{{ name }}"><summary><b>{{ name }}</b> <span class="muted text-sm">{{ q.description }}</span></summary>
+      <pre class="code"><code class="language-sql">{{ q.sql }}</code></pre></details>{% endfor %}
+    <h3 class="font-semibold">Requêtes de la page</h3>
+    {% for name, q in page.sql.items() if not q.etape %}
+    <details class="sql" id="sql-{{ name }}"><summary><b>{{ name }}</b> <span class="muted text-sm">{{ q.description }}</span></summary>
+      <pre class="code"><code class="language-sql">{{ q.sql }}</code></pre></details>{% endfor %}
+  </section>
+  <script type="application/json" id="page-data">{{ page|tojson }}</script>
+{% endif %}
+</main>
+<script defer src="/static/martinique.js?v={{ v }}"></script>
+<script defer src="/static/immo.js?v={{ v }}"></script>
+<script defer src="/static/onglets.js?v={{ v }}"></script>
+{% include "partials/pied.html" %}
+</body>
+</html>

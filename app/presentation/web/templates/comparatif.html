@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/static/favicon.svg"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Réunion et la Martinique comparées — immobilier et marchés publics de travaux</title>
+  <meta name="description" content="Les deux îles calculées avec exactement les mêmes règles : prix de l'immobilier, commune par commune, et commande publique de travaux. Données ouvertes DVF, DECP et SIRENE analysées en SQL.">
+  <script defer src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
+  <link rel="stylesheet" media="(prefers-color-scheme: light)" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/github.min.css">
+  <link rel="stylesheet" media="(prefers-color-scheme: dark)" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/github-dark.min.css">
+  <script defer src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"></script>
+  <link rel="stylesheet" href="/static/theme.css?v={{ v }}">
+  <style>
+    .lecture { border-left: 3px solid var(--s1); padding: 4px 0 4px 12px; font-size: 14px; }
+    table.simple { width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+    table.simple th { text-align: left; color: var(--text-secondary); font-weight: 500; border-bottom: 1px solid var(--grid); padding: 4px 6px; }
+    table.simple td { border-bottom: 1px solid var(--grid); padding: 4px 6px; }
+    table.simple td.n, table.simple th.n { text-align: right; }
+    .sql-box, .tbl-box { margin-top: 8px; }
+    /* Les deux îles : une couleur chacune, partout sur la page (graphiques, duels, légendes) */
+    .ile-mq { --ile: var(--s2); } .ile-re { --ile: var(--s1); }
+    .entete-iles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .entete-ile { border-top: 4px solid var(--ile); padding: 12px 14px; }
+    .entete-ile h2 { font-size: 20px; font-weight: 700; }
+    .entete-ile dl { display: grid; grid-template-columns: repeat(3, auto); gap: 2px 16px; margin-top: 6px; font-size: 13px; }
+    .entete-ile dt { color: var(--muted); font-size: 11px; } .entete-ile dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .duels { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+    .duel { padding: 12px 14px; }
+    .duel-titre { color: var(--text-secondary); font-size: 12px; min-height: 30px; }
+    .duel-valeurs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .duel-valeurs div { border-left: 3px solid var(--ile); padding-left: 8px; }
+    .duel-valeurs b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .duel-valeurs span { color: var(--muted); font-size: 11px; }
+    .duel-note { color: var(--muted); font-size: 11.5px; margin-top: 6px; }
+    .pastille { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--ile); margin-right: 5px; }
+  </style>
+  <link rel="stylesheet" href="/static/tailwind.css?v={{ v }}"><!-- après les styles de la page, comme le faisait le script Tailwind -->
+</head>
+<body class="viz-root">
+{% set rubrique = "realisations" %}{% set projet = "comparatif" %}{% set titre = "La Réunion – Martinique" %}{% set accroche = "Deux îles, les mêmes données, les mêmes règles : ce qui les rapproche et ce qui les sépare" %}{% set sources = "Ventes immobilières (DVF) · commande publique de travaux (DECP) · SIRENE · populations légales → une seule chaîne SQL pour les deux îles → ECharts" %}
+{% include "partials/entete.html" %}
+
+<main id="contenu" class="max-w-7xl mx-auto px-3 py-4 sm:p-6 space-y-5">
+{% if missing %}
+  <div class="card"><h3>Données absentes</h3>
+    <p class="sub">La page a besoin des ventes et des marchés des deux îles. Téléchargez-les puis relancez le serveur :</p>
+    <pre class="text-sm">python -m app.infrastructure.opendata.fetch dvf_972 dvf_974 communes_972 communes_974 decp_arrete2019_972 decp_arrete2022_972 sirene_decp_972 decp_arrete2019 decp_arrete2022 sirene_decp</pre></div>
+{% else %}
+  {% macro n(v) %}{{ "{:,.0f}".format(v).replace(",", " ") }}{% endmacro %}
+  {% macro p(v, d=1) %}{{ ("%." ~ d ~ "f")|format(v)|replace(".", ",") }}{% endmacro %}
+  {% macro signe(v, d=0) %}{{ "+" if v > 0 else "" }}{{ p(v, d) }}{% endmacro %}
+  {% set po = page.portrait %}{% set im = page.immo %}{% set co = page.commande %}
+  {% set MQ, RE = "Martinique", "La Réunion" %}
+  {% macro duel(titre, mq, re, unite="", note="") %}
+    <div class="tile duel"><div class="duel-titre">{{ titre }}</div>
+      <div class="duel-valeurs"><div class="ile-mq"><b>{{ mq }}{{ unite }}</b><span>Martinique</span></div>
+        <div class="ile-re"><b>{{ re }}{{ unite }}</b><span>La Réunion</span></div></div>
+      {% if note %}<p class="duel-note">{{ note }}</p>{% endif %}</div>
+  {% endmacro %}
+
+  <div class="entete-iles">
+    {% for ile, cls in [(MQ, "ile-mq"), (RE, "ile-re")] %}{% set x = po[ile] %}
+    <div class="card entete-ile {{ cls }}"><h2>{{ ile }}</h2>
+      <dl><dt>Habitants</dt><dt>Superficie</dt><dt>Communes</dt>
+        <dd>{{ n(x["pop"]) }}</dd><dd>{{ n(x.km2) }} km²</dd><dd>{{ x.communes }}</dd></dl></div>
+    {% endfor %}
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="immobilier" aria-selected="true">Immobilier</button>
+    <button class="tab" role="tab" data-tab="louer" aria-selected="false">Louer</button>
+    <button class="tab" role="tab" data-tab="commande" aria-selected="false">Commande publique de travaux</button>
+    <button class="tab" role="tab" data-tab="methode" aria-selected="false">Méthode & SQL</button>
+  </nav>
+
+  <!-- ============ Immobilier ============ -->
+  <section role="tabpanel" id="tab-immobilier" class="space-y-4">
+    <p class="lecture">La Réunion compte {{ p(po[RE]["pop"] / po[MQ]["pop"]) }} fois plus d'habitants que la Martinique, sur une surface
+      {{ p(po[RE].km2 / po[MQ].km2) }} fois plus grande : la densité est presque la même ({{ n(po[MQ].densite) }} et {{ n(po[RE].densite) }} habitants au km²). Les prix se ressemblent beaucoup. En {{ im[MQ].an_max }}, un appartement se vend
+      <b>{{ n(im[MQ].m2_appart) }} €/m²</b> en Martinique et <b>{{ n(im[RE].m2_appart) }} €/m²</b> à La Réunion. Ce qui diffère, c'est la
+      trajectoire : depuis {{ im[MQ].an_min }}, le prix de l'appartement a pris {{ signe(im[RE].evol_appart_pct) }} % à La Réunion,
+      contre {{ signe(im[MQ].evol_appart_pct) }} % en Martinique, où la maison n'a pas bougé.</p>
+    <div class="duels">
+      {{ duel("Appartement, prix médian au m² (" ~ im[MQ].an_max ~ ")", n(im[MQ].m2_appart), n(im[RE].m2_appart), " €") }}
+      {{ duel("Maison, prix médian au m² (" ~ im[MQ].an_max ~ ")", n(im[MQ].m2_maison), n(im[RE].m2_maison), " €", "le terrain est compris dans le prix") }}
+      {{ duel("Évolution du prix au m² d'un appartement, " ~ im[MQ].an_min ~ "-" ~ im[MQ].an_max, signe(im[MQ].evol_appart_pct), signe(im[RE].evol_appart_pct), " %") }}
+      {{ duel("Évolution du prix au m² d'une maison, " ~ im[MQ].an_min ~ "-" ~ im[MQ].an_max, signe(im[MQ].evol_maison_pct), signe(im[RE].evol_maison_pct), " %") }}
+      {{ duel("Prix médian d'un bien vendu (" ~ im[MQ].an_max ~ ")", n(im[MQ].prix_median / 1000), n(im[RE].prix_median / 1000), " k€") }}
+      {{ duel("Ventes par an pour 1 000 habitants", p(im[MQ].ventes_an_1000hab), p(im[RE].ventes_an_1000hab), "", n(im[MQ].ventes) ~ " et " ~ n(im[RE].ventes) ~ " ventes retenues") }}
+      {{ duel("Part d'appartements dans les ventes", n(im[MQ].part_appart_pct), n(im[RE].part_appart_pct), " %") }}
+    </div>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div class="card" data-chart="annees" data-sql="cp_immo_an">
+        <h3>Deux îles, deux trajectoires</h3>
+        <p class="sub">Prix médian au m² chaque année · trait plein = appartements, pointillé = maisons</p>
+        <div class="chart"></div>
+      </div>
+      <div class="card" data-chart="zones" data-sql="cp_zones">
+        <h3>Une côte chère sur chaque île</h3>
+        <p class="sub">Prix médian au m², {{ im[MQ].an_min }}-{{ im[MQ].an_max }} · agglomérations de Martinique, micro-régions de La Réunion</p>
+        <div class="chart"></div>
+      </div>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div class="card" data-chart="communes" data-sql="cp_communes">
+        {% set c = page.cp_communes %}
+        <h3>Les {{ [20, c|length]|min }} communes les plus chères des deux îles</h3>
+        <p class="sub">Prix médian au m², {{ im[MQ].an_min }}-{{ im[MQ].an_max }}, communes d'au moins 30 ventes, un seul classement pour les deux îles</p>
+        <div class="chart" style="height: 520px"></div>
+      </div>
+      <div class="card" data-chart="taille" data-sql="cp_taille">
+        <h3>Petits appartements plus chers en Martinique, grands à La Réunion</h3>
+        <p class="sub">Prix médian de vente d'un appartement selon le nombre de pièces, en milliers d'euros</p>
+        <div class="chart" style="height: 520px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Louer ============ -->
+  <section role="tabpanel" id="tab-louer" class="space-y-4" hidden>
+    {% set lo = page.loyers %}{% set rd = page.rendement %}
+    {% set zr = page.cp_loyers_zones|sort(attribute="rendement_pct") %}
+    {% set bas = {MQ: zr|selectattr("ile", "eq", MQ)|first, RE: zr|selectattr("ile", "eq", RE)|first} %}
+    {% macro dans(zone) %}{% set z = zone.split(" (")[0] %}{{ "l'" if z[0] in "AEIOU" else "le " }}{{ z }}{% endmacro %}
+    <p class="lecture">Louer coûte un peu plus cher en Martinique. Un appartement de référence de 52 m² s'y loue en moyenne
+      <b>{{ p(lo[MQ].app.loyer_m2) }} €/m²</b> par mois, charges comprises, contre <b>{{ p(lo[RE].app.loyer_m2) }} €/m²</b> à La Réunion,
+      soit {{ n(lo[MQ].app.loyer_mois) }} € et {{ n(lo[RE].app.loyer_mois) }} € par mois. L'écart est plus net pour une maison :
+      {{ p(lo[MQ].mai.loyer_m2) }} €/m² contre {{ p(lo[RE].mai.loyer_m2) }}. Rapporté au prix d'achat, le loyer d'un appartement
+      rapporte presque autant sur les deux îles, {{ p(rd[MQ].rendement_pct) }} % brut par an en Martinique et {{ p(rd[RE].rendement_pct) }} %
+      à La Réunion. Sur chaque île, la côte touristique se paie à l'achat sans se retrouver dans le loyer : le rendement tombe à
+      {{ p(bas[MQ].rendement_pct) }} % dans {{ dans(bas[MQ].zone) }} de la Martinique et à {{ p(bas[RE].rendement_pct) }} % dans
+      {{ dans(bas[RE].zone) }} de La Réunion, contre {{ p(zr[-1].rendement_pct) }} % dans {{ dans(zr[-1].zone) }}
+      {{- " de La Réunion" if zr[-1].ile == RE else " de la Martinique" }}, où l'on achète le moins cher.</p>
+    <div class="duels">
+      {% for s in page.segments %}
+      {{ duel(s.libelle ~ " de " ~ s.surface ~ " m², loyer au m²", p(lo[MQ][s.code].loyer_m2), p(lo[RE][s.code].loyer_m2), " €",
+              n(lo[MQ][s.code].loyer_mois) ~ " € et " ~ n(lo[RE][s.code].loyer_mois) ~ " € par mois") }}
+      {% endfor %}
+      {{ duel("Rendement locatif brut d'un appartement", p(rd[MQ].rendement_pct), p(rd[RE].rendement_pct), " %",
+              "loyer annuel ÷ prix d'achat médian (" ~ n(rd[MQ].prix_m2) ~ " et " ~ n(rd[RE].prix_m2) ~ " €/m²)") }}
+      {{ duel("Années de loyer pour payer l'achat", p(rd[MQ].annees_loyer), p(rd[RE].annees_loyer), " ans", "avant charges, taxe foncière et vacance") }}
+      {{ duel("Habitants dont la commune a sa propre estimation", n(lo[MQ].app.pop_estimee_pct), n(lo[RE].app.pop_estimee_pct), " %",
+              n(lo[MQ].app.annonces) ~ " et " ~ n(lo[RE].app.annonces) ~ " annonces d'appartements") }}
+    </div>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div class="card" data-chart="loyers" data-sql="cp_loyers">
+        <h3>Le petit appartement se loue le plus cher au m²</h3>
+        <p class="sub">Loyer d'annonce 2025 au m², charges comprises, moyenne des communes pondérée par leur population</p>
+        <div class="chart"></div>
+      </div>
+      <div class="card" data-chart="rendement_zones" data-sql="cp_loyers_zones">
+        <h3>Là où l'achat est cher, le loyer rapporte moins</h3>
+        <p class="sub">Rendement brut d'un appartement : loyer de 2025 × 12 ÷ prix d'achat médian au m² {{ im[MQ].an_min }}-{{ im[MQ].an_max }}</p>
+        <div class="chart"></div>
+      </div>
+    </div>
+    <div class="card" data-chart="rendement_communes" data-sql="cp_loyers_communes">
+      <h3>Les communes où un appartement rapporte le plus</h3>
+      <p class="sub">Même calcul, communes d'au moins 30 ventes d'appartements, un seul classement pour les deux îles</p>
+      <div class="chart" style="height: 560px"></div>
+    </div>
+    <p class="sub">Loyers : carte des loyers 2025 de l'ANIL (données du Groupe SeLoger et de leboncoin). C'est un loyer d'annonce prédit pour
+      un bien de référence non meublé mis en location au 3e trimestre 2025, pas une médiane des baux en cours. Quand une commune a trop
+      peu d'annonces, l'estimation vient d'un groupe de communes voisines. Le rendement brut ne tient compte ni des charges du
+      propriétaire, ni de la taxe foncière, ni des mois sans locataire. La carte de la <a href="/martinique">page Martinique</a> et celle de
+      l'<a href="/observatoire#immobilier">observatoire</a> donnent le détail commune par commune.</p>
+  </section>
+
+  <!-- ============ Commande publique ============ -->
+  <section role="tabpanel" id="tab-commande" class="space-y-4" hidden>
+    {% set cm, cr = co[MQ], co[RE] %}
+    {% set ach_mq = page.cp_acheteurs|selectattr("ile", "eq", MQ)|first %}
+    <p class="lecture">Les deux marchés ne se ressemblent pas. En Martinique, un seul acheteur, la Collectivité territoriale, notifie
+      <b>{{ p(cm.part_premier_acheteur_pct, 0) }} %</b> du montant des travaux ; à La Réunion, le premier acheteur n'en pèse que
+      {{ p(cr.part_premier_acheteur_pct, 0) }} %, et les communes font presque la moitié de la commande. La concurrence est aussi plus faible :
+      <b>{{ p(cm.offre_unique_pct, 0) }} %</b> des marchés martiniquais n'ont reçu qu'une seule offre, contre {{ p(cr.offre_unique_pct, 0) }} % à
+      La Réunion. Sur les deux îles, plus de neuf euros sur dix vont à des entreprises installées localement.</p>
+    <div class="duels">
+      {{ duel("Marchés de travaux publiés par an, pour 1 000 habitants (2024-2025)", p(cm.marches_an_1000hab, 2), p(cr.marches_an_1000hab, 2), "", n(cm.marches) ~ " et " ~ n(cr.marches) ~ " marchés depuis 2019") }}
+      {{ duel("Marché médian", n(cm.median_k), n(cr.median_k), " k€") }}
+      {{ duel("Marchés avec une seule offre (depuis 2024)", p(cm.offre_unique_pct, 0), p(cr.offre_unique_pct, 0), " %", "médiane : " ~ p(cm.offres_mediane, 0) ~ " offres contre " ~ p(cr.offres_mediane, 0)) }}
+      {{ duel("Montant remporté par des établissements de l'île", p(cm.part_locale_pct, 0), p(cr.part_locale_pct, 0), " %") }}
+      {{ duel("Montant remporté par des PME", p(cm.part_pme_pct, 0), p(cr.part_pme_pct, 0), " %") }}
+      {{ duel("Part des 10 premières entreprises", p(cm.part_top10_pct, 0), p(cr.part_top10_pct, 0), " %", n(cm.entreprises) ~ " et " ~ n(cr.entreprises) ~ " entreprises titulaires") }}
+      {{ duel("Part du premier acheteur", p(cm.part_premier_acheteur_pct, 0), p(cr.part_premier_acheteur_pct, 0), " %", "la CTM en Martinique ; montants surtout faits de plafonds d'accords-cadres") }}
+    </div>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div class="card" data-chart="concurrence" data-sql="cp_concurrence">
+        <h3>Moins de concurrents, à chaque taille de marché</h3>
+        <p class="sub">Part des marchés qui n'ont reçu qu'une seule offre, par tranche de montant (marchés publiés depuis 2024)</p>
+        <div class="chart"></div>
+      </div>
+      <div class="card" data-chart="acheteurs" data-sql="cp_acheteurs">
+        <h3>Qui commande</h3>
+        <p class="sub">Part du montant notifié par type d'acheteur · la CTM est rangée avec la Région et le Département de La Réunion</p>
+        <div class="chart"></div>
+      </div>
+    </div>
+    <div class="card" data-chart="familles" data-sql="cp_familles">
+      <h3>Ce qui est commandé</h3>
+      <p class="sub">Part du montant notifié par famille de travaux (code CPV)</p>
+      <div class="chart"></div>
+    </div>
+  </section>
+
+  <!-- ============ Méthode ============ -->
+  <section role="tabpanel" id="tab-methode" class="space-y-4" hidden>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div class="card"><h3>Comparer ce qui est comparable</h3>
+        <ul class="text-sm list-disc ml-5 space-y-1 mt-2">
+          <li><b>Une seule chaîne pour les deux îles</b> : les mêmes fichiers nationaux (DVF géolocalisé d'Etalab, carte des loyers de
+            l'ANIL, DECP, SIRENE, populations légales), chargés dans les mêmes tables avec une colonne « île », et les mêmes requêtes. Aucun chiffre de cette page n'est calculé
+            d'une façon pour une île et d'une autre pour l'autre.</li>
+          <li><b>Mêmes années</b> : ventes {{ im[MQ].an_min }}-{{ im[MQ].an_max }} des deux côtés. C'est pourquoi les prix de La Réunion diffèrent
+            un peu de ceux de l'<a href="/observatoire">observatoire</a>, qui lit une autre source sur 2014-2025.</li>
+          <li><b>Même nettoyage</b> : ventes regroupées par mutation, un seul logement par vente dans une seule commune, ventes sur plan comprises,
+            surface de 15 à 400 m², prix de 500 à 12 000 €/m² ; ce sont aussi les règles des cartes de prix.
+            Pour les marchés, la règle des plafonds republiés, découverte en Martinique, est appliquée aussi à La Réunion ; elle n'y retire que
+            quelques marchés ({{ n(cr.marches) }} ici contre 6 022 sur la <a href="/btp">page BTP</a>).</li>
+          <li><b>Ramené à la population</b> quand les tailles diffèrent : ventes et marchés pour 1 000 habitants. Le loyer d'une île est la
+            moyenne de ses communes pondérée par leur population, pour qu'un village ne pèse pas autant que Fort-de-France ou Saint-Denis.</li>
+        </ul></div>
+      <div class="card"><h3>Limites</h3>
+        <ul class="text-sm list-disc ml-5 space-y-1 mt-2 muted">
+          <li>Un montant notifié n'est pas une dépense : la CTM passe de gros accords-cadres pluriannuels dont le montant est un plafond. C'est pour
+            cela que la page compare des parts, des médianes et des nombres de marchés plutôt que des euros par habitant.</li>
+          <li>Les deux îles ne publient pas leurs marchés avec le même soin : une différence de volume peut venir de la publication autant que de
+            l'activité.</li>
+          <li>Le prix d'une maison inclut son terrain, et l'année {{ im[MQ].an_max }} peut être incomplète dans DVF.</li>
+          <li>Le loyer est une estimation d'annonce pour 2025 et le prix d'achat une médiane des ventes {{ im[MQ].an_min }}-{{ im[MQ].an_max }} :
+            le rendement brut donne un ordre de grandeur, pas la rentabilité d'un bien précis.</li>
+          <li>Les zones ne sont pas de même nature : agglomérations en Martinique, micro-régions à La Réunion.</li>
+        </ul></div>
+    </div>
+    <div class="flex flex-wrap gap-3 text-sm">
+      <a class="btn-sm" href="/martinique">La Martinique en détail →</a>
+      <a class="btn-sm" href="/btp">Le BTP à La Réunion →</a>
+      <a class="btn-sm" href="/observatoire">L'observatoire de La Réunion →</a>
+    </div>
+    <h3 class="font-semibold">Chargement et nettoyage (tables communes aux deux îles)</h3>
+    {% for name, q in page.sql.items() if q.etape %}
+    <details class="sql" id="sql-{{ name }}"><summary><b>{{ name }}</b> <span class="muted text-sm">{{ q.description }}</span></summary>
+      <pre class="code"><code class="language-sql">{{ q.sql }}</code></pre></details>{% endfor %}
+    <h3 class="font-semibold">Requêtes de la page</h3>
+    {% for name, q in page.sql.items() if not q.etape %}
+    <details class="sql" id="sql-{{ name }}"><summary><b>{{ name }}</b> <span class="muted text-sm">{{ q.description }}</span></summary>
+      <pre class="code"><code class="language-sql">{{ q.sql }}</code></pre></details>{% endfor %}
+  </section>
+  <script type="application/json" id="page-data">{{ page|tojson }}</script>
+{% endif %}
+</main>
+<script defer src="/static/comparatif.js?v={{ v }}"></script>
+<script defer src="/static/onglets.js?v={{ v }}"></script>
+{% include "partials/pied.html" %}
+</body>
+</html>

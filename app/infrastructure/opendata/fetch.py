@@ -1,4 +1,4 @@
-"""Téléchargement des jeux open data : La Réunion (data.regionreunion.com, API Opendatasoft) et Statistique Canada.
+"""Téléchargement des jeux open data : La Réunion, la Martinique (data.gouv.fr) et Statistique Canada.
 
 Filtrage et agrégation faits côté serveur (select / where / group_by) : on ne rapatrie que l'utile.
     python -m app.infrastructure.opendata.fetch
@@ -107,15 +107,77 @@ SIRENE = "https://recherche-entreprises.api.gouv.fr/search?per_page=1&q="
 SIRENE_CHAMPS = ["siret", "siren", "nom", "categorie", "nature_juridique", "naf", "section", "cp_etablissement", "dep_siege"]
 
 
+# Martinique (972) : mêmes marchés de travaux, même enrichissement SIRENE, fichiers suffixés « _972 »
+DECP_972: dict[str, str] = {"decp_arrete2019_972": "decp_arrete2019", "decp_arrete2022_972": "decp_arrete2022"}
+
+# Ventes immobilières des deux îles (DVF géolocalisé d'Etalab, un fichier par année et par département) : même source
+# et mêmes années pour la Martinique et La Réunion, pour que la page comparative compare ce qui est comparable
+DVF_GEO = "https://files.data.gouv.fr/geo-dvf/latest/csv/{an}/departements/{dep}.csv.gz"
+DVF_ANNEES = range(2021, 2026)
+DVF_CHAMPS = ["id_mutation", "date_mutation", "nature_mutation", "valeur_fonciere", "code_commune", "nom_commune",
+              "id_parcelle", "lot1_numero", "type_local", "surface_reelle_bati", "nombre_pieces_principales",
+              "longitude", "latitude", "nb_communes"]
+DVF_NATURES = ("Vente", "Vente en l'état futur d'achèvement")   # ventes classiques et ventes sur plan (neuf)
+
+
+# Communes des deux îles : population légale la plus récente et superficie (API Découpage administratif)
+COMMUNES = "https://geo.api.gouv.fr/communes?codeDepartement={dep}&fields=code,nom,population,surface"
+ILES = {"dvf_972": "972", "dvf_974": "974", "communes_972": "972", "communes_974": "974"}
+
+
+def _communes(dep: str) -> bytes:
+    out = io.StringIO()
+    w = csv.DictWriter(out, fieldnames=["code", "nom", "population", "surface"], extrasaction="ignore", lineterminator="\n")
+    w.writeheader()
+    w.writerows(json.loads(_get(COMMUNES.format(dep=dep))))
+    return out.getvalue().encode("utf-8")
+
+
+def _loyers_iles() -> bytes:
+    """Carte des loyers 2025 (ANIL) : loyer d'annonce prédit par commune, pour les quatre biens de référence,
+    lignes des deux îles seulement. Mêmes fichiers que la carte des prix de l'observatoire."""
+    from .dvf_carte import LOYERS, LOYERS_FICHIERS
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    w.writerow(["segment", "surface_ref", "code", "loyer_m2", "bas_m2", "haut_m2", "annonces", "maille"])
+    for seg, (fichier, surface) in LOYERS_FICHIERS.items():
+        for r in csv.DictReader(io.StringIO(_get(LOYERS + fichier).decode("latin-1")), delimiter=";"):
+            if r["DEP"] in ("972", "974"):
+                f = lambda k: r[k].replace(",", ".")
+                w.writerow([seg, surface, r["INSEE_C"], f("loypredm2"), f("lwr.IPm2"), f("upr.IPm2"), r["nbobs_com"],
+                            int(r["TYPPRED"] != "commune")])
+    return out.getvalue().encode("utf-8")
+
+
 def _decp(name: str) -> bytes:
-    ds, select = DECP_DATASETS[name]
-    return _get(DECP.format(ds=ds) + urllib.parse.urlencode({"delimiter": ";", "select": select, "where": _DECP_OU}))
+    dep = "972" if name in DECP_972 else "974"
+    ds, select = DECP_DATASETS[DECP_972.get(name, name)]
+    ou = _DECP_OU.replace("'974'", f"'{dep}'")
+    return _get(DECP.format(ds=ds) + urllib.parse.urlencode({"delimiter": ";", "select": select, "where": ou}))
 
 
-def _sirets() -> list[str]:
-    """Identifiants SIRET (14 chiffres) des titulaires et des acheteurs, lus dans les deux fichiers DECP."""
+def _dvf(dep: str) -> bytes:
+    """Ventes et ventes sur plan, lignes des locaux seulement (une vente de maison avec garage = deux lignes, même
+    mutation ; un même local peut aussi revenir sur plusieurs lignes, une par parcelle ou nature de culture)."""
+    out = io.StringIO()
+    w = csv.DictWriter(out, fieldnames=DVF_CHAMPS, extrasaction="ignore", lineterminator="\n")
+    w.writeheader()
+    for an in DVF_ANNEES:
+        texte = gzip.decompress(_get(DVF_GEO.format(an=an, dep=dep))).decode("utf-8")
+        lignes = [r for r in csv.DictReader(io.StringIO(texte)) if r["nature_mutation"] in DVF_NATURES]
+        # Communes de la mutation, lignes de terrain comprises (avant de les écarter) : une vente à cheval sur deux
+        # communes est exclue, comme dans la carte des prix
+        communes: dict[str, set] = {}
+        for r in lignes:
+            communes.setdefault(r["id_mutation"], set()).add(r["code_commune"])
+        w.writerows({**r, "nb_communes": len(communes[r["id_mutation"]])} for r in lignes if r["type_local"])
+    return out.getvalue().encode("utf-8")
+
+
+def _sirets(fichiers=tuple(DECP_DATASETS)) -> list[str]:
+    """Identifiants SIRET (14 chiffres) des titulaires et des acheteurs, lus dans les fichiers DECP."""
     vus: set[str] = set()
-    for name in DECP_DATASETS:
+    for name in fichiers:
         with open(RAW / f"{name}.csv", encoding="utf-8-sig", newline="") as f:
             for row in csv.DictReader(f, delimiter=";"):
                 for col in ("titulaire_id_1", "acheteur_id"):
@@ -125,16 +187,16 @@ def _sirets() -> list[str]:
     return sorted(vus)
 
 
-def _sirene() -> bytes:
+def _sirene(out_name: str = "sirene_decp", fichiers=tuple(DECP_DATASETS)) -> bytes:
     """Une requête par SIRET (7 par seconde au plus). Les réponses déjà obtenues sont gardées : relancer ne refait que le reste."""
     import time
-    out_path = RAW / "sirene_decp.csv"
+    out_path = RAW / f"{out_name}.csv"
     deja: dict[str, dict] = {}
     if out_path.exists():
         with open(out_path, encoding="utf-8", newline="") as f:
             deja = {r["siret"]: r for r in csv.DictReader(f)}
     lignes = []
-    for siret in _sirets():
+    for siret in _sirets(fichiers):
         if siret in deja:
             lignes.append(deja[siret])
             continue
@@ -213,6 +275,15 @@ def _edf(dataset: str) -> bytes:
 
 
 def fetch(name: str) -> Path:
+    if name == "loyers_iles":
+        out = RAW / f"{name}.csv"
+        out.write_bytes(_loyers_iles())
+        return out
+    if name in DECP_972 or name in ILES or name == "sirene_decp_972":
+        out = RAW / f"{name}.csv"
+        out.write_bytes(_decp(name) if name in DECP_972 else _dvf(ILES[name]) if name.startswith("dvf_")
+                        else _communes(ILES[name]) if name in ILES else _sirene("sirene_decp_972", tuple(DECP_972)))
+        return out
     if name in DECP_DATASETS or name == "sirene_decp":
         out = RAW / f"{name}.csv"
         out.write_bytes(_decp(name) if name in DECP_DATASETS else _sirene())
@@ -250,6 +321,7 @@ def fetch(name: str) -> Path:
 if __name__ == "__main__":
     RAW.mkdir(parents=True, exist_ok=True)
     for n in sys.argv[1:] or [*DATASETS, *FILES, *TABLES, *TABLES_GZ, *IRCC_FILES, "statcan_recensement_villes", *EDF_DATASETS,
-                                *DECP_DATASETS, "sirene_decp"]:  # SIRENE en dernier : il lit les fichiers DECP
+                                *DECP_DATASETS, "sirene_decp",  # SIRENE après les DECP : il les lit
+                                *ILES, "loyers_iles", *DECP_972, "sirene_decp_972"]:
         p = fetch(n)
         print(f"{n:22} {p.stat().st_size / 1024:9.0f} Ko")

@@ -19,12 +19,14 @@ from app.application.use_cases.btp import BtpShowcase
 from app.application.use_cases.fleet_overview import FleetOverview
 from app.application.use_cases.energie import EnergieShowcase
 from app.application.use_cases.francophonie import FrancophonieShowcase
+from app.application.use_cases.comparatif import ComparatifShowcase
+from app.application.use_cases.martinique import MartiniqueShowcase
 from app.application.use_cases.projets import ProjetsShowcase
 from app.application.use_cases.territory_dashboard import TerritoryDashboard
 from app.domain.rules import risk_level, status_label
 from app.domain.territory import REGIONS
 
-from .deps import get_analyze, get_btp, get_energie, get_francophonie, get_overview, get_projets, get_store, get_territory
+from .deps import get_analyze, get_btp, get_comparatif, get_energie, get_francophonie, get_martinique, get_overview, get_projets, get_store, get_territory
 from .quota import depuis_env
 from . import vitrine
 
@@ -67,7 +69,7 @@ def cv(request: Request):
 # --- Robots : ce que les moteurs voient --------------------------------------------------------------------------
 SITE = os.environ.get("SITE_URL", "https://axelclaude.fr").rstrip("/")
 # Pages présentées aux recruteurs de La Réunion, dans l'ordre du menu
-PAGES_PUBLIQUES = ["/", "/portfolio", "/observatoire", "/energie", "/btp", "/parc", "/projets", "/sites", "/cv"]
+PAGES_PUBLIQUES = ["/", "/portfolio", "/observatoire", "/energie", "/btp", "/martinique", "/reunion-martinique", "/parc", "/projets", "/sites", "/cv"]
 # Accessibles par lien direct, mais hors des moteurs : la version « Canada » du portfolio
 HORS_MOTEURS = {"/francophonie", "/static/cv/CV-Axel-Claude-Data-Analyst-EN.pdf"}
 
@@ -177,7 +179,7 @@ def _prechauffer():
             _panneau(territoire, r)
         _une_fois(territoire, "cross", calcul=lambda: jsonable_encoder(territoire.cross()))
         _une_fois(territoire, "lineage", calcul=territoire.lineage)
-    for uc in (get_energie(), get_btp(), get_projets(), get_francophonie()):
+    for uc in (get_energie(), get_btp(), get_martinique(), get_comparatif(), get_projets(), get_francophonie()):
         if uc.available():
             _page(uc)
 
@@ -281,6 +283,20 @@ def btp(request: Request, uc: Annotated[BtpShowcase, Depends(get_btp)]):
         return templates.TemplateResponse(request, "btp.html", {"missing": True})
     return templates.TemplateResponse(request, "btp.html", {"missing": False,
                                                             "page": _page(uc)})
+
+
+@app.get("/martinique", response_class=HTMLResponse)
+def martinique(request: Request, uc: Annotated[MartiniqueShowcase, Depends(get_martinique)]):
+    if not uc.available():
+        return templates.TemplateResponse(request, "martinique.html", {"missing": True})
+    return templates.TemplateResponse(request, "martinique.html", {"missing": False, "page": _page(uc)})
+
+
+@app.get("/reunion-martinique", response_class=HTMLResponse)
+def comparatif(request: Request, uc: Annotated[ComparatifShowcase, Depends(get_comparatif)]):
+    if not uc.available():
+        return templates.TemplateResponse(request, "comparatif.html", {"missing": True})
+    return templates.TemplateResponse(request, "comparatif.html", {"missing": False, "page": _page(uc)})
 
 
 @app.get("/francophonie", response_class=HTMLResponse)

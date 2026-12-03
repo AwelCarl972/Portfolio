@@ -112,6 +112,18 @@ header.site { position: sticky; top: 0; z-index: 900; background: color-mix(in s
 .sous-nav a[aria-current] { color: #111317; background: #c8f03c; border-color: #c8f03c; font-weight: 600; }
 .sous-num { font: 600 11px var(--mono); opacity: .7; }
 .sous-nav a:focus-visible { outline: 2px solid #c8f03c; outline-offset: 2px; }
+/* Groupes de réalisations : La Réunion, Martinique, outils. Chaque groupe porte son nom au-dessus de ses boutons,
+   et la Martinique a sa propre teinte (corail) pour ne pas se fondre dans les pages de La Réunion. */
+.sous-nav { gap: 18px; align-items: flex-end; }
+.sous-groupe { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; position: relative; padding-top: 18px; }
+.sous-groupe + .sous-groupe { padding-left: 18px; border-left: 1px solid rgba(255,255,255,.14); }
+.sous-groupe-nom { position: absolute; top: 0; left: 0; font: 600 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase;
+  color: rgba(255,255,255,.55); white-space: nowrap; }
+.sous-groupe + .sous-groupe .sous-groupe-nom { left: 18px; }
+.sous-groupe-martinique .sous-groupe-nom { color: #ff8a65; }
+.sous-groupe-martinique a { border-color: rgba(255,138,101,.45); }
+.sous-groupe-martinique a:hover { border-color: #ff8a65; background: rgba(255,138,101,.1); }
+.sous-groupe-martinique a[aria-current] { background: #ff8a65; border-color: #ff8a65; color: #111317; }
 @media (max-width: 720px) { .bandeau-in { padding: 22px 14px 14px; } .sous-nav { margin-right: -14px; padding-right: 14px; } }
 
 /* ---- Bouton de contact flottant ------------------------------------------------------------------------------ */
@@ -237,3 +249,32 @@ a:hover .fleche { transform: translateX(4px); }
 @media (max-width: 720px) { .pied-in { grid-template-columns: 1fr; padding: 28px 16px 84px; gap: 20px; } }
 /* L'accueil se termine déjà sur un bandeau sombre : le pied s'y colle */
 .appel + .pied, main:has(> .appel:last-child) + .pied { margin-top: 0; border-top: 1px solid rgba(255,255,255,.07); }
+
+/* Carte « Combien coûte le m² » (observatoire et Martinique, static/immo.js) */
+.immo-filtres { display: grid; gap: 8px; margin: 10px 0 14px; }
+.immo-filtres > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.immo-filtres > div > span { width: 170px; flex-shrink: 0; font-size: 13px; color: var(--text-secondary); }
+.immo-groupe { display: flex; flex-wrap: wrap; gap: 6px; }
+.immo-groupe .chip:disabled { opacity: .35; cursor: not-allowed; }
+.immo-grille { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
+@media (max-width: 900px) { .immo-grille { grid-template-columns: minmax(0, 1fr); } .immo-filtres > div > span { width: 100%; } }
+#immo-svg { width: 100%; height: auto; display: block; background: var(--code-bg); border-radius: 8px; }
+.immo-fond path { fill: var(--surface-1); stroke: none; }
+.immo-zone, .immo-peu, .immo-vide { stroke: var(--surface-1); stroke-width: 1; cursor: pointer; }
+.immo-zone:hover { stroke: var(--text-primary); stroke-width: 1.5; }
+.immo-peu { fill: var(--grid); }
+.immo-vide { fill: var(--surface-1); cursor: default; }
+.immo-sel { stroke: var(--text-primary) !important; stroke-width: 2.5 !important; }
+.immo-traits path { fill: none; stroke: var(--axis); stroke-width: .8; pointer-events: none; }
+.immo-legende { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-secondary); margin-top: 8px; font-variant-numeric: tabular-nums; }
+.immo-legende i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.immo-i-peu { background: var(--grid); }
+.immo-cote { display: grid; gap: 14px; font-size: 13.5px; }
+.immo-cote h4 { font-weight: 600; }
+.immo-chiffre { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#immo-zone { border-top: 1px solid var(--grid); padding-top: 12px; }
+.immo-table { width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+.immo-table th { text-align: left; color: var(--text-secondary); font-weight: 500; border-bottom: 1px solid var(--grid); padding: 3px 4px; }
+.immo-table td { border-bottom: 1px solid var(--grid); padding: 3px 4px; cursor: pointer; }
+.immo-table .n { text-align: right; }
+.immo-table tr:hover td, .immo-table tr.immo-sel td { background: var(--code-bg); }

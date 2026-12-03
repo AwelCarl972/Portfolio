@@ -3,14 +3,25 @@
       rubrique  : "services" | "realisations" | "parcours"
       projet    : identifiant de la réalisation affichée (pages d'analyse), sinon absent
       titre, accroche, sources : le bandeau de titre (absent sur l'accueil et le portfolio, qui ont leur propre ouverture) -#}
-{%- set realisations = [
-  ("observatoire", "Observatoire", "/observatoire"),
-  ("energie", "Électricité", "/energie"),
-  ("btp", "BTP", "/btp"),
-  ("parc", "Parc & IA", "/parc"),
-  ("projets", "Applications", "/projets"),
-  ("sites", "Sites web", "/sites"),
+{#- Les réalisations, rangées par groupe : les analyses de La Réunion, celles de la Martinique (et la comparaison
+    des deux îles), puis les outils et applications. La numérotation court d'un groupe à l'autre. -#}
+{%- set groupes = [
+  ("La Réunion", "reunion", [
+    ("observatoire", "Observatoire", "/observatoire"),
+    ("energie", "Électricité", "/energie"),
+    ("btp", "BTP", "/btp"),
+  ]),
+  ("Martinique", "martinique", [
+    ("martinique", "Immobilier & BTP", "/martinique"),
+    ("comparatif", "Réunion ↔ Martinique", "/reunion-martinique"),
+  ]),
+  ("Outils et applications", "outils", [
+    ("parc", "Parc & IA", "/parc"),
+    ("projets", "Applications", "/projets"),
+    ("sites", "Sites web", "/sites"),
+  ]),
 ] -%}
+{%- set realisations = groupes|map(attribute=2)|sum(start=[]) -%}
 <a class="saut" href="#contenu">Aller au contenu</a>
 <header class="site">
   <div class="site-barre">
@@ -34,8 +45,14 @@
     {% if sources %}<p class="bandeau-sources">{{ sources }}</p>{% endif %}
     {% if projet or rubrique == "realisations" %}
     <nav class="sous-nav" aria-label="Les réalisations">
-      {% for cle, nom, url in realisations %}
-      <a href="{{ url }}" {% if cle == projet %}aria-current="page"{% endif %}><span class="sous-num">{{ "%02d"|format(loop.index) }}</span>{{ nom }}</a>
+      {% set num = namespace(i=0) %}
+      {% for groupe, cls, liens in groupes %}
+      <div class="sous-groupe sous-groupe-{{ cls }}" role="group" aria-label="{{ groupe }}">
+        <span class="sous-groupe-nom">{{ groupe }}</span>
+        {% for cle, nom, url in liens %}{% set num.i = num.i + 1 %}
+        <a href="{{ url }}" {% if cle == projet %}aria-current="page"{% endif %}><span class="sous-num">{{ "%02d"|format(num.i) }}</span>{{ nom }}</a>
+        {% endfor %}
+      </div>
       {% endfor %}
       {% if projet and projet not in realisations|map(attribute=0) %}<a href="#" aria-current="page"><span class="sous-num">+</span>{{ titre }}</a>{% endif %}
     </nav>
